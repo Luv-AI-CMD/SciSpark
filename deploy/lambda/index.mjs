@@ -1,0 +1,667 @@
+import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import {
+  DynamoDBDocumentClient,
+  PutCommand,
+  QueryCommand,
+  DeleteCommand,
+  UpdateCommand,
+} from "@aws-sdk/lib-dynamodb";
+
+const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+const TABLE = process.env.TABLE_NAME;
+const MODEL = process.env.MODEL || "gemini-3.7-flash";
+const COACH_PIN = process.env.COACH_PIN || "";
+const STUDENTS = (process.env.STUDENTS || "Arsh,Anayat").split(",").map((s) => s.trim());
+
+// CORS is handled by the Function URL configuration, not here. Returning
+// the headers from the function too would send duplicates on every real
+// response, which browsers reject just as hard as sending none.
+const JSON_HEADERS = { "content-type": "application/json" };
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const ok = (body) => ({ statusCode: 200, headers: JSON_HEADERS, body: JSON.stringify(body) });
+const bad = (code, message) => ({ statusCode: code, headers: JSON_HEADERS, body: JSON.stringify({ error: message }) });
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* ---------- Gemini ---------- */
+
+const QUESTION_SCHEMA = {
+  type: "ARRAY",
+  items: {
+    type: "OBJECT",
+    properties: {
+      question: { type: "STRING" },
+      options: { type: "ARRAY", items: { type: "STRING" }, minItems: 4, maxItems: 4 },
+      answer: { type: "INTEGER" },
+      explanation: { type: "STRING" },
+      topic: { type: "STRING" },
+    },
+    required: ["question", "options", "answer", "explanation", "topic"],
+    propertyOrdering: ["question", "options", "answer", "explanation", "topic"],
+  },
+};
+
+async function gemini({ parts, systemInstruction, schema, maxOutputTokens = 8192 }) {
+  const body = {
+    contents: [{ role: "user", parts }],
+    generationConfig: { maxOutputTokens },
+  };
+  if (systemInstruction) body.systemInstruction = { parts: [{ text: systemInstruction }] };
+  if (schema) {
+    body.generationConfig.responseMimeType = "application/json";
+    body.generationConfig.responseSchema = schema;
+  }
+
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
+    {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-goog-api-key": process.env.GEMINI_API_KEY,
+      },
+      body: JSON.stringify(body),
+    }
+  );
+
+  if (!res.ok) {
+    const detail = await res.text();
+    throw new Error(`Gemini API returned ${res.status}: ${detail.slice(0, 400)}`);
+  }
+
+  const data = await res.json();
+  if (data.promptFeedback?.blockReason) {
+    throw new Error(`Gemini refused the request (${data.promptFeedback.blockReason}).`);
+  }
+
+  const candidate = data.candidates?.[0];
+  if (!candidate) throw new Error("Gemini returned no response.");
+
+  // Gemini 3 can emit internal reasoning parts alongside the answer; skip those.
+  const text = (candidate.content?.parts || [])
+    .filter((p) => typeof p.text === "string" && !p.thought)
+    .map((p) => p.text)
+    .join("");
+
+  if (!text) {
+    throw new Error(
+      candidate.finishReason === "MAX_TOKENS"
+        ? "Gemini ran out of output space. Try a smaller batch."
+        : `Gemini returned nothing (finish reason: ${candidate.finishReason || "unknown"}).`
+    );
+  }
+  return text;
+}
+
+// Models sometimes wrap JSON in prose or fences, and a truncated response
+// leaves a dangling object. Salvage what parses.
+function parseQuestionArray(raw) {
+  let text = raw.replace(/```json/gi, "").replace(/```/g, "").trim();
+  const start = text.indexOf("[");
+  if (start === -1) throw new Error("Model did not return a JSON array");
+  text = text.slice(start);
+  try {
+    return JSON.parse(text);
+  } catch {
+    const lastComplete = text.lastIndexOf("}");
+    if (lastComplete === -1) throw new Error("Could not parse model output");
+    return JSON.parse(text.slice(0, lastComplete + 1) + "]");
+  }
+}
+
+function validQuestion(q) {
+  return (
+    q &&
+    typeof q.question === "string" &&
+    q.question.length > 10 &&
+    Array.isArray(q.options) &&
+    q.options.length === 4 &&
+    q.options.every((o) => typeof o === "string" && o.length > 0) &&
+    Number.isInteger(q.answer) &&
+    q.answer >= 0 &&
+    q.answer <= 3 &&
+    typeof q.explanation === "string"
+  );
+}
+
+// Exam import allows what generateBatch's fixed 4-option/single-answer
+// schema doesn't: true/false, 2-6 options, and multi-select, matching what
+// the review editor already supports.
+const EXAM_QUESTION_SCHEMA = {
+  type: "ARRAY",
+  items: {
+    type: "OBJECT",
+    properties: {
+      originalNumber: { type: "INTEGER" },
+      question: { type: "STRING" },
+      options: { type: "ARRAY", items: { type: "STRING" }, minItems: 2, maxItems: 6 },
+      // Requested as an array even for single-answer questions - Gemini's
+      // schema format can't express "integer OR array of integers".
+      answer: { type: "ARRAY", items: { type: "INTEGER" }, minItems: 1 },
+      multiSelect: { type: "BOOLEAN" },
+      explanation: { type: "STRING" },
+      topic: { type: "STRING" },
+    },
+    required: ["originalNumber", "question", "options", "answer", "multiSelect", "explanation", "topic"],
+    propertyOrdering: [
+      "originalNumber",
+      "question",
+      "options",
+      "answer",
+      "multiSelect",
+      "explanation",
+      "topic",
+    ],
+  },
+};
+
+function validExamQuestion(q) {
+  return (
+    q &&
+    Number.isInteger(q.originalNumber) &&
+    typeof q.question === "string" &&
+    q.question.length > 3 &&
+    Array.isArray(q.options) &&
+    q.options.length >= 2 &&
+    q.options.length <= 6 &&
+    q.options.every((o) => typeof o === "string" && o.length > 0) &&
+    Array.isArray(q.answer) &&
+    q.answer.length >= 1 &&
+    q.answer.every((i) => Number.isInteger(i) && i >= 0 && i < q.options.length) &&
+    typeof q.explanation === "string"
+  );
+}
+
+/* ---------- Storage helpers ---------- */
+
+async function queryAll(pk, skPrefix) {
+  const items = [];
+  let cursor;
+  do {
+    const res = await ddb.send(
+      new QueryCommand({
+        TableName: TABLE,
+        // DynamoDB rejects an empty-string AttributeValue for a key-schema
+        // attribute even inside begins_with(), so an empty prefix means
+        // "match every row under this pk" rather than being passed through.
+        KeyConditionExpression: skPrefix ? "pk = :pk AND begins_with(sk, :sk)" : "pk = :pk",
+        ExpressionAttributeValues: skPrefix ? { ":pk": pk, ":sk": skPrefix } : { ":pk": pk },
+        ExclusiveStartKey: cursor,
+      })
+    );
+    items.push(...(res.Items || []));
+    cursor = res.LastEvaluatedKey;
+  } while (cursor);
+  return items;
+}
+
+const subjectQuestions = (subjectId) => queryAll(`SUBJECT#${subjectId}`, "Q#");
+const subjectSources = (subjectId) => queryAll(`SUBJECT#${subjectId}`, "SRC#");
+
+/* ---------- Actions ---------- */
+
+const actions = {};
+
+actions.listSubjects = async () => {
+  const subjects = await queryAll("CATALOG", "SUBJECT#");
+  const withCounts = await Promise.all(
+    subjects.map(async (s) => {
+      const qs = await subjectQuestions(s.id);
+      return {
+        id: s.id,
+        name: s.name,
+        approved: qs.filter((q) => q.status === "approved").length,
+        pending: qs.filter((q) => q.status === "pending").length,
+      };
+    })
+  );
+  return { subjects: withCounts.sort((a, b) => a.name.localeCompare(b.name)), students: STUDENTS };
+};
+
+actions.getScores = async ({ student, subjectId }) => {
+  const res = await ddb.send(
+    new QueryCommand({
+      TableName: TABLE,
+      KeyConditionExpression: "pk = :pk AND begins_with(sk, :sk)",
+      ExpressionAttributeValues: { ":pk": `STUDENT#${student}`, ":sk": `ATTEMPT#${subjectId}#` },
+      ScanIndexForward: false,
+      Limit: 5,
+    })
+  );
+  const attempts = (res.Items || [])
+    .map((a) => ({ takenAt: a.takenAt, correct: a.correct, total: a.total }))
+    .reverse();
+  return { attempts };
+};
+
+actions.getTest = async ({ subjectId, length = 30 }) => {
+  const all = await subjectQuestions(subjectId);
+  const approved = all.filter((q) => q.status === "approved");
+  const picked = shuffle(approved).slice(0, Math.min(length, approved.length));
+  // Answers and explanations are withheld until the test is submitted.
+  const questions = picked.map((q) => ({
+    id: q.id,
+    question: q.question,
+    topic: q.topic || "",
+    options: shuffle(q.options),
+    multiSelect: q.multiSelect === true,
+  }));
+  return { questions, bankSize: approved.length };
+};
+
+function correctTexts(q) {
+  const idx = Array.isArray(q.answer) ? q.answer : [q.answer];
+  return idx.map((i) => q.options[i]);
+}
+
+function isCorrect(q, chosen) {
+  const correct = correctTexts(q).slice().sort();
+  if (q.multiSelect === true) {
+    const picked = (Array.isArray(chosen) ? chosen : []).slice().sort();
+    return correct.length === picked.length && correct.every((t, i) => t === picked[i]);
+  }
+  return chosen === correct[0];
+}
+
+actions.submitTest = async ({ student, subjectId, responses }) => {
+  if (!STUDENTS.includes(student)) return { error: "Unknown student" };
+  const all = await subjectQuestions(subjectId);
+  const byId = Object.fromEntries(all.map((q) => [q.id, q]));
+
+  const results = responses.map((r) => {
+    const q = byId[r.id];
+    if (!q) return null;
+    const correct = correctTexts(q);
+    return {
+      id: q.id,
+      question: q.question,
+      topic: q.topic || "",
+      chosen: r.chosen ?? null,
+      correctAnswer: q.multiSelect === true ? correct : correct[0],
+      isCorrect: isCorrect(q, r.chosen),
+      explanation: q.explanation,
+    };
+  }).filter(Boolean);
+
+  const correct = results.filter((r) => r.isCorrect).length;
+  const takenAt = new Date().toISOString();
+
+  await ddb.send(
+    new PutCommand({
+      TableName: TABLE,
+      Item: {
+        pk: `STUDENT#${student}`,
+        sk: `ATTEMPT#${subjectId}#${takenAt}`,
+        takenAt,
+        subjectId,
+        correct,
+        total: results.length,
+      },
+    })
+  );
+
+  return { correct, total: results.length, takenAt, results };
+};
+
+/* ---------- Coach actions (passcode required) ---------- */
+
+actions.addSubject = async ({ name }) => {
+  const id = uid();
+  await ddb.send(
+    new PutCommand({ TableName: TABLE, Item: { pk: "CATALOG", sk: `SUBJECT#${id}`, id, name } })
+  );
+  return { id, name };
+};
+
+actions.deleteSubject = async ({ subjectId }) => {
+  const rows = await queryAll(`SUBJECT#${subjectId}`, "");
+  for (const row of rows) {
+    await ddb.send(new DeleteCommand({ TableName: TABLE, Key: { pk: row.pk, sk: row.sk } }));
+  }
+  await ddb.send(
+    new DeleteCommand({ TableName: TABLE, Key: { pk: "CATALOG", sk: `SUBJECT#${subjectId}` } })
+  );
+  return { deleted: true };
+};
+
+// Condense an uploaded file into a study outline. The file itself is never
+// stored - the outline is what later question generation draws from.
+actions.addSource = async ({ subjectId, subjectName, file }) => {
+  const filePart =
+    file.kind === "pdf"
+      ? { inlineData: { mimeType: "application/pdf", data: file.data } }
+      : file.kind === "image"
+      ? { inlineData: { mimeType: file.mediaType, data: file.data } }
+      : { text: `File: ${file.name}\n\n${file.data.slice(0, 60000)}` };
+
+  const outline = await gemini({
+    systemInstruction:
+      "You condense study material into dense, factual outlines for building science competition question banks.",
+    parts: [
+      filePart,
+      {
+        text: `This is study material for the Science Olympiad Division B event "${subjectName}" (grades 6-9).
+
+Write a condensed outline of everything testable in it. Use short bullets. Include the specific details a question could be written from: terms and their definitions, classifications, processes and their steps, named structures, formulas, numbers, causes and effects, and comparisons between similar things.
+
+Do not write general headings like "Chapter 2 covers weather" - write the actual content, e.g. "A cold front is where cold air displaces warm air; steep slope, cumulonimbus clouds, brief heavy precipitation."
+
+If the material contains nothing testable, reply with exactly: NO_CONTENT`,
+      },
+    ],
+  });
+
+  if (outline.trim() === "NO_CONTENT") {
+    return { error: `Nothing testable found in ${file.name}. If it is a scan, check that the text is legible.` };
+  }
+
+  const id = uid();
+  await ddb.send(
+    new PutCommand({
+      TableName: TABLE,
+      Item: {
+        pk: `SUBJECT#${subjectId}`,
+        sk: `SRC#${id}`,
+        id,
+        fileName: file.name,
+        outline,
+        addedAt: new Date().toISOString(),
+      },
+    })
+  );
+  return { id, fileName: file.name, outlineLength: outline.length };
+};
+
+actions.listSources = async ({ subjectId }) => {
+  const sources = await subjectSources(subjectId);
+  return {
+    sources: sources.map((s) => ({
+      id: s.id,
+      fileName: s.fileName,
+      addedAt: s.addedAt,
+      preview: s.outline.slice(0, 300),
+    })),
+  };
+};
+
+actions.deleteSource = async ({ subjectId, sourceId }) => {
+  await ddb.send(
+    new DeleteCommand({ TableName: TABLE, Key: { pk: `SUBJECT#${subjectId}`, sk: `SRC#${sourceId}` } })
+  );
+  return { deleted: true };
+};
+
+// Writes one batch. The frontend calls this repeatedly to build up a bank,
+// so a slow model response never times out the whole job.
+actions.generateBatch = async ({ subjectId, subjectName, count = 5 }) => {
+  const sources = await subjectSources(subjectId);
+  if (!sources.length) return { error: "Upload at least one file for this subject first." };
+
+  const existing = await subjectQuestions(subjectId);
+  const stems = existing.slice(-60).map((q) => q.question.slice(0, 70));
+  const outlines = sources.map((s) => `--- from ${s.fileName} ---\n${s.outline}`).join("\n\n");
+
+  const raw = await gemini({
+    systemInstruction:
+      "You write multiple-choice science questions for middle school competition. You are precise about facts and never mark a wrong option as correct.",
+    schema: QUESTION_SCHEMA,
+    parts: [
+      {
+        text: `Write exactly ${count} multiple-choice questions for the Science Olympiad Division B event "${subjectName}", aimed at grades 6-9.
+
+Base them strictly on this study material:
+
+${outlines.slice(0, 200000)}
+
+Rules:
+- Exactly four options, exactly one of which is defensibly correct. The other three must be clearly wrong to someone who knows the material, but plausible to someone who doesn't.
+- "answer" is the zero-based index of the correct option.
+- Test understanding and application, not just vocabulary recall. Vary the format: identification, cause and effect, comparison, interpreting a described scenario.
+- Never use "all of the above", "none of the above", or options that overlap in meaning.
+- Keep each question answerable from the material above.
+- The explanation is one or two sentences on why the answer is right.
+- The topic is a 2-4 word label.
+${stems.length ? `\nDo not repeat these existing questions:\n${stems.join("\n")}` : ""}`,
+      },
+    ],
+  });
+
+  const parsed = parseQuestionArray(raw).filter(validQuestion);
+  if (!parsed.length) return { error: "The model returned no usable questions. Try again." };
+
+  for (const q of parsed) {
+    const id = uid();
+    await ddb.send(
+      new PutCommand({
+        TableName: TABLE,
+        Item: {
+          pk: `SUBJECT#${subjectId}`,
+          sk: `Q#${id}`,
+          id,
+          question: q.question,
+          options: q.options,
+          answer: q.answer,
+          explanation: q.explanation,
+          topic: q.topic || "",
+          status: "pending",
+          createdAt: new Date().toISOString(),
+        },
+      })
+    );
+  }
+  return { added: parsed.length };
+};
+
+// Extracts one question-number range from an exam PDF (plus its answer key,
+// if separate) and writes it to the review queue. The frontend calls this
+// repeatedly per range, same batching reason as generateBatch: a slow or
+// truncated response only loses one range, not the whole import.
+actions.importExamBatch = async ({
+  subjectId,
+  subjectName,
+  sourceLabel,
+  testFile,
+  keyFile,
+  rangeStart,
+  rangeEnd,
+}) => {
+  const parts = [{ inlineData: { mimeType: "application/pdf", data: testFile.data } }];
+  if (keyFile) parts.push({ inlineData: { mimeType: "application/pdf", data: keyFile.data } });
+
+  const existing = await subjectQuestions(subjectId);
+  const stems = existing.slice(-100).map((q) => q.question.slice(0, 70));
+
+  parts.push({
+    text: `The first PDF is a Science Olympiad Division B "${subjectName}" exam${
+      keyFile ? "; the second PDF is its answer key" : " with its answer key included"
+    }.
+
+Extract questions numbered ${rangeStart} through ${rangeEnd} from the test, VERBATIM - exact
+wording, exact option text. Do not rephrase, simplify, or renumber.
+
+Rules:
+- "originalNumber" is the question's number as printed in the exam.
+- "answer" is the zero-based index/indices of the correct option(s). Read them from the
+  answer key, including any visual marking (color, bold, circling) - you can see the PDF
+  directly, so use that rather than guessing from the question text alone.
+- Set "multiSelect": true for "select all that apply" style questions (even if only one
+  option in this particular question happens to be correct); false otherwise.
+- Options can be 2 to 6 items - true/false questions have 2, "select all" questions can
+  have up to 6.
+- Skip breadboard, hands-on, or physical-construction tasks entirely - they don't fit a
+  written practice test.
+- If a question depends on a diagram or figure, and it can be adequately described in
+  words (the way some exams already write circuit questions - e.g. "a 12 V battery in
+  series with a 4 Ω resistor feeding a parallel combination of 6 Ω and 3 Ω"), fold that
+  description into the question text so it stays answerable without the image. If it
+  can't be reasonably described in words, skip the question rather than guessing.
+- If a numbered question in this range doesn't exist in the PDF, just omit it.
+- The topic is a 2-4 word label.
+${stems.length ? `\nSkip any question that substantially duplicates one of these already in the bank, even if reworded:\n${stems.join("\n")}` : ""}`,
+  });
+
+  const raw = await gemini({
+    systemInstruction:
+      "You extract questions verbatim from Science Olympiad exam PDFs for a review-before-use question bank. You never invent or alter question content, and you are precise about reading the correct answer from the key PDF.",
+    schema: EXAM_QUESTION_SCHEMA,
+    parts,
+  });
+
+  const parsed = parseQuestionArray(raw).filter(validExamQuestion);
+
+  for (const q of parsed) {
+    const id = uid();
+    const multiSelect = q.multiSelect === true;
+    await ddb.send(
+      new PutCommand({
+        TableName: TABLE,
+        Item: {
+          pk: `SUBJECT#${subjectId}`,
+          sk: `Q#${id}`,
+          id,
+          question: q.question,
+          options: q.options,
+          answer: multiSelect ? q.answer : q.answer[0],
+          multiSelect,
+          explanation: q.explanation,
+          topic: q.topic || "",
+          status: "pending",
+          sourceLabel,
+          originalNumber: q.originalNumber,
+          createdAt: new Date().toISOString(),
+        },
+      })
+    );
+  }
+  return { added: parsed.length };
+};
+
+actions.listQuestions = async ({ subjectId, status }) => {
+  const all = await subjectQuestions(subjectId);
+  const filtered = status ? all.filter((q) => q.status === status) : all;
+  return {
+    questions: filtered.map((q) => ({
+      id: q.id,
+      question: q.question,
+      options: q.options,
+      answer: q.answer,
+      explanation: q.explanation,
+      topic: q.topic,
+      status: q.status,
+      multiSelect: q.multiSelect === true,
+      sourceLabel: q.sourceLabel,
+      originalNumber: q.originalNumber,
+    })),
+  };
+};
+
+actions.updateQuestion = async ({ subjectId, questionId, patch }) => {
+  if (patch.multiSelect === true && (!Array.isArray(patch.answer) || patch.answer.length === 0)) {
+    return { error: "A multi-select question needs at least one correct answer." };
+  }
+  const fields = [
+    "question",
+    "options",
+    "answer",
+    "explanation",
+    "topic",
+    "status",
+    "multiSelect",
+  ].filter((f) => patch[f] !== undefined);
+  if (!fields.length) return { updated: false };
+  await ddb.send(
+    new UpdateCommand({
+      TableName: TABLE,
+      Key: { pk: `SUBJECT#${subjectId}`, sk: `Q#${questionId}` },
+      UpdateExpression: "SET " + fields.map((f, i) => `#f${i} = :v${i}`).join(", "),
+      ExpressionAttributeNames: Object.fromEntries(fields.map((f, i) => [`#f${i}`, f])),
+      ExpressionAttributeValues: Object.fromEntries(fields.map((f, i) => [`:v${i}`, patch[f]])),
+    })
+  );
+  return { updated: true };
+};
+
+actions.deleteQuestion = async ({ subjectId, questionId }) => {
+  await ddb.send(
+    new DeleteCommand({ TableName: TABLE, Key: { pk: `SUBJECT#${subjectId}`, sk: `Q#${questionId}` } })
+  );
+  return { deleted: true };
+};
+
+actions.clearAttempts = async ({ subjectId, student }) => {
+  if (!STUDENTS.includes(student)) return { error: "Unknown student" };
+  const rows = await queryAll(`STUDENT#${student}`, `ATTEMPT#${subjectId}#`);
+  for (const row of rows) {
+    await ddb.send(new DeleteCommand({ TableName: TABLE, Key: { pk: row.pk, sk: row.sk } }));
+  }
+  return { cleared: rows.length };
+};
+
+actions.allScores = async () => {
+  const out = {};
+  for (const student of STUDENTS) {
+    const res = await ddb.send(
+      new QueryCommand({
+        TableName: TABLE,
+        KeyConditionExpression: "pk = :pk AND begins_with(sk, :sk)",
+        ExpressionAttributeValues: { ":pk": `STUDENT#${student}`, ":sk": "ATTEMPT#" },
+        ScanIndexForward: false,
+        Limit: 40,
+      })
+    );
+    out[student] = (res.Items || []).map((a) => ({
+      subjectId: a.subjectId,
+      takenAt: a.takenAt,
+      correct: a.correct,
+      total: a.total,
+    }));
+  }
+  return { scores: out };
+};
+
+const COACH_ONLY = new Set([
+  "addSubject",
+  "deleteSubject",
+  "addSource",
+  "listSources",
+  "deleteSource",
+  "generateBatch",
+  "importExamBatch",
+  "listQuestions",
+  "updateQuestion",
+  "deleteQuestion",
+  "allScores",
+  "clearAttempts",
+]);
+
+export const handler = async (event) => {
+  const method = event.requestContext?.http?.method;
+  if (method !== "POST") return bad(405, "Use POST");
+
+  let body;
+  try {
+    body = JSON.parse(event.body || "{}");
+  } catch {
+    return bad(400, "Body was not valid JSON");
+  }
+
+  const { action, pin, ...args } = body;
+  const fn = actions[action];
+  if (!fn) return bad(404, `Unknown action: ${action}`);
+  if (COACH_ONLY.has(action) && pin !== COACH_PIN) return bad(403, "Wrong coach passcode");
+
+  try {
+    return ok(await fn(args));
+  } catch (err) {
+    console.error(action, err);
+    return bad(500, err.message || "Something went wrong");
+  }
+};

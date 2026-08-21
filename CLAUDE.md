@@ -1,0 +1,123 @@
+# Science Olympiad practice site — working context
+
+Two middle schoolers (Arsh, Anayat) take 30-question practice tests. Their dad is the
+coach: he uploads study material, generates questions, and approves them before students
+see anything. One deployed site, three roles, no login — students pick a name, the coach
+side is gated by a passcode checked server-side.
+
+## Deployment facts
+
+- Region is **us-west-2**, not the `us-east-1` default. Always pass `-Region us-west-2`.
+- Lambda `sci-oly-api`, DynamoDB `sci-oly-data`, IAM role `sci-oly-lambda-role`.
+- Deploy: `cd deploy; Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; .\deploy.ps1 -Region us-west-2`
+- Windows PowerShell 5.1. The user follows written steps carefully but isn't a developer —
+  give one command at a time and say what output to expect.
+- Model is Gemini (`gemini-3.7-flash`), not Claude. Key lives in the Lambda's env vars.
+
+## Pitfalls already paid for — don't re-derive these
+
+- **A function URL needs both `lambda:InvokeFunctionUrl` and `lambda:InvokeFunction`
+  resource-policy statements, or every request 403s** (auth type NONE, policy looks
+  correct — hard to diagnose). The second statement uses the valueless
+  `--invoked-via-function-url` flag, not `--function-url-auth-type` (that flag only pairs
+  with `InvokeFunctionUrl`). Both are folded into `deploy.ps1`/`deploy.sh`; verified against
+  a real deploy.
+- **CORS is configured on the Function URL, not in the handler.** The URL layer answers
+  OPTIONS itself; the function is never invoked for preflight. Returning CORS headers from
+  the handler *as well* sends duplicates and browsers reject that just as hard as none.
+  `deploy.ps1` applies the CORS config on every run so existing deployments get fixed.
+- **Uploads cap at 4 MB.** Lambda URLs accept 6 MB and base64 inflates by a third. Users
+  split large PDFs by chapter, which also produces better outlines.
+- **Answers are withheld until submit.** `getTest` strips the answer and explanation;
+  `submitTest` grades server-side by comparing chosen option *text*, so option order can be
+  shuffled without tracking a permutation. Don't "simplify" this by sending answers down.
+- **`answer` has two shapes, and `multiSelect` may be absent.** A bare integer means
+  single-select (still what Gemini generates and what every existing question used before
+  multi-select existed); an array of integers means multi-select, graded all-or-nothing.
+  `multiSelect` missing/undefined means single-select — never assume the key is present.
+  Options are 2–6 items, not a fixed 4. Gemini generation itself is untouched (always
+  4 options, single answer) — multi-select and non-4-option questions only come from the
+  coach hand-editing a question in the review queue.
+- **Gemini 3.x rejects `temperature`, `top_p`, `top_k`.** Don't add them.
+- Uploaded files are never stored — each is condensed to an outline, and generation draws
+  on the accumulated outlines. This is deliberate: keeps the table small and lets the bank
+  grow over a season without re-uploading.
+- PowerShell 5.1 kills scripts on native-command stderr. `deploy.ps1` wraps every AWS call
+  in `Invoke-Aws` for this reason. Keep using it; don't add bare `aws` calls or backtick
+  line continuations.
+- **The Lambda's reserved concurrency is 20, not the original 5.** A generic
+  `Request failed (429)` with no error detail is AWS throttling the function itself, not
+  Gemini's rate limit (our handler never returns 429 - that status only reaches the
+  frontend from AWS's own throttle response, which has no `error` field so `api.js` falls
+  back to the generic message). 5 was too tight for the app's own normal concurrency:
+  opening a subject fires 3 parallel calls from `SubjectWorkspace.reload()` alone, plus
+  `Coach`'s `refreshSubjects` and `ScoreBoard`'s `allScores` alongside it, and React
+  StrictMode doubles all of that in the dev server. If 429s show up again, raise this
+  further rather than assuming it's a Gemini quota issue.
+- **`gemini-3.7-flash` can take 2+ minutes on a two-PDF exam-import call, and occasionally
+  returns a transient 503 ("high demand, try again later") after all that wait.** Confirmed
+  via CloudWatch: one `importExamBatch` call ran 134s before failing with a 503. The Lambda
+  timeout is 300s (was 180) to give that headroom, and `api.js`'s `call()` now retries
+  429/5xx responses twice with backoff before surfacing an error, so one transient overload
+  doesn't kill an entire import. If imports still fail outright, check CloudWatch logs
+  (`aws logs filter-log-events --log-group-name /aws/lambda/sci-oly-api ...` — the deploy
+  IAM user already has `logs:` read permissions scoped to this log group) before assuming
+  it's a code bug.
+
+## Standing decisions
+
+- **Every generated question goes through the coach's review queue.** Never auto-approve.
+  A wrong answer key teaches a wrong fact before a competition — worse than no practice.
+- Batch generation five at a time so a failure loses one batch, not the whole job.
+- Design language is a lab-notebook / engineering-graph-paper direction: Zilla Slab display,
+  IBM Plex Sans/Mono, grid background, hand-plotted score line. The score plot on each
+  subject card is the signature element. Don't flatten it into a generic dashboard.
+- Costs must stay near zero. Prefer reusing DynamoDB over adding services.
+
+## Planned events
+
+Anatomy & Physiology, Heredity, Disease Detectives, Crime Busters, Circuit Lab, Food
+Science. Image needs differ sharply by event, which matters for the image-storage work
+below — don't build one generic "attach a photo" system and assume it fits everything:
+
+- **Anatomy** is image-first — identify the labelled structure — with no verbal fallback
+  possible. This is the event that actually needs real uploaded/attached photos.
+- **Heredity** needs pedigree charts and Punnett squares. These read as diagrams built from
+  structured data (who's affected, which alleles) rather than photos — probably better
+  generated/described than stored as an uploaded image. Needs more design thought before
+  treating it the same as Anatomy.
+- **Disease Detectives** needs epi curves and attack-rate tables — also more "structured
+  data rendered as a chart" than "photo of a page."
+- **Circuit Lab** schematics usually survive being described in words (see below) — this
+  event mostly doesn't need the image subsystem at all.
+- **Crime Busters** and **Food Science** are largely text and need few images.
+
+## Approved but unbuilt
+
+Sample exam PDFs (three Circuit Lab tournaments, some with separate answer keys) live in
+`exams/` for testing the import pipeline. Exam import itself (verbatim extraction,
+test+key pairing, original question numbering, dedup) is built — see `importExamBatch` in
+the Lambda. Remaining, not yet built:
+
+1. **Circuit diagrams described in words** rather than cropped — Circuit-Lab-specific, not
+   a general figure-recovery strategy (see Planned events above). "A 12 V battery in series
+   with a 4 Ω resistor feeding a parallel combination of 6 Ω and 3 Ω" — the Pembroke Hill
+   test already writes its questions this way, and the import prompt already asks Gemini to
+   do the same when a diagram can be reasonably described. Recovers most figure-dependent
+   Circuit Lab items without needing stored images at all.
+2. **Images stored as separate DynamoDB records**, fetched lazily per question, downscaled
+   to ~800px in the browser first (400 KB item limit, base64 inflates by a third). Chosen
+   over S3 because it needs no new bucket, CORS, or IAM changes. This is driven mainly by
+   Anatomy (real photos) — Heredity and Disease Detectives likely want generated/described
+   diagrams instead of uploaded photos (see Planned events above), which may mean this
+   needs to be two different mechanisms, not one. Settle that design question before
+   building.
+3. **Manual image attach in the review queue.** Auto-cropping figures from PDFs was
+   considered and deferred: bounding-box errors pair a question with a neighbouring
+   figure, which is worse than no image.
+
+Skip breadboard/hands-on tasks entirely (already enforced in the import prompt).
+Deduplicate on import — the three sample Circuit Lab exams overlap heavily on GFCI, fuses
+vs. breakers, three-way switches, transformer ratios, and KCL-as-charge-conservation;
+`importExamBatch` passes existing question stems to Gemini and asks it to skip repeats,
+same pattern `generateBatch` already uses.

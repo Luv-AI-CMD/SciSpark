@@ -1,0 +1,5 @@
+node_modules
+dist
+.env
+deploy/function.zip
+deploy/.tmp/
