@@ -5,6 +5,8 @@ const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const BATCH = 5;
 const MIN_OPTIONS = 2;
 const MAX_OPTIONS = 6;
+const MIN_PARTS = 2;
+const MAX_PARTS = 10;
 // Import batches are driven by dedup, not a fixed question count, so this
 // caps Gemini spend if a batch never converges to "nothing new found".
 const MAX_IMPORT_BATCHES = 15;
@@ -443,7 +445,7 @@ function SubjectWorkspace({ subject, pin, students, onChanged, onScoresChanged }
         <p className="note">
           Check the marked answer on each one. Generated questions are usually right, but a wrong key teaches
           a wrong fact — so read before approving. A question tagged "Needs image" can't be approved until
-          you attach one.
+          you attach one. Labeling questions are scored by partial credit — some correct parts still count.
         </p>
         {!pending.length && <p className="progress-note">Queue is empty.</p>}
         {pending.map((q) => (
@@ -518,14 +520,19 @@ function SubjectWorkspace({ subject, pin, students, onChanged, onScoresChanged }
 /* ---------------- review one question ---------------- */
 
 function QuestionEditor({ q, subjectId, pin, onChanged }) {
-  const [draft, setDraft] = useState(() => ({
-    ...q,
-    multiSelect: q.multiSelect === true,
-    answer:
-      q.multiSelect === true
-        ? Array.isArray(q.answer) ? q.answer : [q.answer]
-        : Array.isArray(q.answer) ? q.answer[0] ?? 0 : q.answer,
-  }));
+  const isLabel = q.kind === "label";
+  const [draft, setDraft] = useState(() =>
+    isLabel
+      ? { ...q }
+      : {
+          ...q,
+          multiSelect: q.multiSelect === true,
+          answer:
+            q.multiSelect === true
+              ? Array.isArray(q.answer) ? q.answer : [q.answer]
+              : Array.isArray(q.answer) ? q.answer[0] ?? 0 : q.answer,
+        }
+  );
   const [saving, setSaving] = useState(false);
 
   // Set once at import/generation, never re-derived on this component.
@@ -616,7 +623,21 @@ function QuestionEditor({ q, subjectId, pin, onChanged }) {
     patch({ options, answer });
   }
 
+  const setPart = (i, field, value) => {
+    const parts = draft.parts.map((p, idx) => (idx === i ? { ...p, [field]: value } : p));
+    patch({ parts });
+  };
+  function addPart() {
+    if (draft.parts.length >= MAX_PARTS) return;
+    patch({ parts: [...draft.parts, { letter: String.fromCharCode(97 + draft.parts.length), answer: "" }] });
+  }
+  function removePart(i) {
+    if (draft.parts.length <= MIN_PARTS) return;
+    patch({ parts: draft.parts.filter((_, idx) => idx !== i) });
+  }
+
   const hasAnswer = draft.multiSelect ? draft.answer.length > 0 : true;
+  const partsOk = !isLabel || draft.parts.every((p) => p.letter.trim() && p.answer.trim());
   const imageOk = !needsImage || hasImage;
   const primaryStatus = q.status === "approved" ? "pending" : "approved";
   const primaryLabel = q.status === "approved" ? "Unapprove" : "Approve";
@@ -628,15 +649,23 @@ function QuestionEditor({ q, subjectId, pin, onChanged }) {
       {
         subjectId,
         questionId: q.id,
-        patch: {
-          question: draft.question,
-          options: draft.options,
-          answer: draft.answer,
-          explanation: draft.explanation,
-          topic: draft.topic,
-          multiSelect: draft.multiSelect,
-          ...(status ? { status } : {}),
-        },
+        patch: isLabel
+          ? {
+              question: draft.question,
+              explanation: draft.explanation,
+              topic: draft.topic,
+              parts: draft.parts,
+              ...(status ? { status } : {}),
+            }
+          : {
+              question: draft.question,
+              options: draft.options,
+              answer: draft.answer,
+              explanation: draft.explanation,
+              topic: draft.topic,
+              multiSelect: draft.multiSelect,
+              ...(status ? { status } : {}),
+            },
       },
       pin
     );
@@ -660,9 +689,11 @@ function QuestionEditor({ q, subjectId, pin, onChanged }) {
           </span>
           {draft.synthesized && <span className="tag">AI-written distractors — verify</span>}
         </div>
-        <button className="btn btn-quiet btn-sm" onClick={toggleMultiSelect}>
-          {draft.multiSelect ? "Multi-select" : "Single-select"}
-        </button>
+        {!isLabel && (
+          <button className="btn btn-quiet btn-sm" onClick={toggleMultiSelect}>
+            {draft.multiSelect ? "Multi-select" : "Single-select"}
+          </button>
+        )}
       </div>
       {(needsImage || hasImage) && (
         <div className="stack" style={{ marginTop: 8 }}>
@@ -683,6 +714,20 @@ function QuestionEditor({ q, subjectId, pin, onChanged }) {
                 e.target.value = "";
               }}
             />
+            <div
+              className="paste-zone"
+              tabIndex={0}
+              onPaste={(e) => {
+                const item = Array.from(e.clipboardData?.items || []).find((i) => i.type.startsWith("image/"));
+                const file = item?.getAsFile();
+                if (file) {
+                  attachImage(file);
+                  e.preventDefault();
+                }
+              }}
+            >
+              Click here, then paste a screenshot (Ctrl+V)
+            </div>
             {hasImage && (
               <button className="btn btn-quiet btn-sm" disabled={imageBusy} onClick={removeImage}>
                 Remove image
@@ -693,56 +738,101 @@ function QuestionEditor({ q, subjectId, pin, onChanged }) {
         </div>
       )}
       <textarea rows="2" value={draft.question} onChange={(e) => patch({ question: e.target.value })} style={{ marginTop: 8 }} />
-      <div className="stack" style={{ marginTop: 8 }}>
-        {draft.options.map((opt, i) => {
-          const isAnswer = draft.multiSelect ? draft.answer.includes(i) : draft.answer === i;
-          return (
+      {isLabel ? (
+        <div className="stack" style={{ marginTop: 8 }}>
+          {draft.parts.map((p, i) => (
             <div key={i} className="row">
-              <button
-                className="btn btn-sm btn-quiet"
-                onClick={() => toggleAnswer(i)}
-                title="Mark as a correct answer"
-                style={{ display: "flex", alignItems: "center", gap: 6 }}
-              >
-                <span className={`option-mark ${draft.multiSelect ? "square" : ""} ${isAnswer ? "on" : ""}`} />
-                {LETTERS[i]}
-              </button>
-              <input type="text" value={opt} onChange={(e) => setOption(i, e.target.value)} style={{ flex: 1, minWidth: 200 }} />
+              <input
+                type="text"
+                value={p.letter}
+                onChange={(e) => setPart(i, "letter", e.target.value)}
+                style={{ width: 50 }}
+              />
+              <input
+                type="text"
+                value={p.answer}
+                onChange={(e) => setPart(i, "answer", e.target.value)}
+                placeholder="Correct term for this label"
+                style={{ flex: 1, minWidth: 200 }}
+              />
               <button
                 className="btn btn-quiet btn-sm"
-                disabled={draft.options.length <= MIN_OPTIONS}
-                onClick={() => removeOption(i)}
-                title="Remove option"
+                disabled={draft.parts.length <= MIN_PARTS}
+                onClick={() => removePart(i)}
+                title="Remove part"
               >
                 Remove
               </button>
             </div>
-          );
-        })}
-      </div>
-      <button
-        className="btn btn-quiet btn-sm"
-        disabled={draft.options.length >= MAX_OPTIONS}
-        onClick={addOption}
-        style={{ marginTop: 6 }}
-      >
-        + Add option
-      </button>
+          ))}
+          <button
+            className="btn btn-quiet btn-sm"
+            disabled={draft.parts.length >= MAX_PARTS}
+            onClick={addPart}
+            style={{ marginTop: 6 }}
+          >
+            + Add part
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="stack" style={{ marginTop: 8 }}>
+            {draft.options.map((opt, i) => {
+              const isAnswer = draft.multiSelect ? draft.answer.includes(i) : draft.answer === i;
+              return (
+                <div key={i} className="row">
+                  <button
+                    className="btn btn-sm btn-quiet"
+                    onClick={() => toggleAnswer(i)}
+                    title="Mark as a correct answer"
+                    style={{ display: "flex", alignItems: "center", gap: 6 }}
+                  >
+                    <span className={`option-mark ${draft.multiSelect ? "square" : ""} ${isAnswer ? "on" : ""}`} />
+                    {LETTERS[i]}
+                  </button>
+                  <input type="text" value={opt} onChange={(e) => setOption(i, e.target.value)} style={{ flex: 1, minWidth: 200 }} />
+                  <button
+                    className="btn btn-quiet btn-sm"
+                    disabled={draft.options.length <= MIN_OPTIONS}
+                    onClick={() => removeOption(i)}
+                    title="Remove option"
+                  >
+                    Remove
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+          <button
+            className="btn btn-quiet btn-sm"
+            disabled={draft.options.length >= MAX_OPTIONS}
+            onClick={addOption}
+            style={{ marginTop: 6 }}
+          >
+            + Add option
+          </button>
+        </>
+      )}
       <textarea
         rows="2"
         value={draft.explanation}
         onChange={(e) => patch({ explanation: e.target.value })}
         style={{ marginTop: 8 }}
       />
-      {!hasAnswer && (
+      {!isLabel && !hasAnswer && (
         <p className="error" style={{ marginTop: 8 }}>
           Mark at least one correct answer.
+        </p>
+      )}
+      {isLabel && !partsOk && (
+        <p className="error" style={{ marginTop: 8 }}>
+          Every part needs a letter and a correct term.
         </p>
       )}
       <div className="row" style={{ marginTop: 8 }}>
         <button
           className="btn"
-          disabled={saving || (primaryStatus === "approved" && (!hasAnswer || !imageOk))}
+          disabled={saving || (primaryStatus === "approved" && (!hasAnswer || !partsOk || !imageOk))}
           onClick={() => send(primaryStatus)}
         >
           {primaryLabel}

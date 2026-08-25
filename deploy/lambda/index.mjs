@@ -134,8 +134,9 @@ function validQuestion(q) {
 }
 
 // Exam import allows what generateBatch's fixed 4-option/single-answer
-// schema doesn't: true/false, 2-6 options, and multi-select, matching what
-// the review editor already supports.
+// schema doesn't: true/false, 2-6 options, multi-select, and multi-blank
+// diagram-labeling ("kind": "label"), matching what the review editor
+// already supports.
 const EXAM_QUESTION_SCHEMA = {
   type: "ARRAY",
   items: {
@@ -146,27 +147,43 @@ const EXAM_QUESTION_SCHEMA = {
       // (e.g. three unrelated questions all printed as "Q11"), so the raw
       // number alone isn't a reliable identifier - the section disambiguates.
       section: { type: "STRING" },
+      // "mcq" (ordinary or true/false, including synthesized) or "label"
+      // (multi-blank diagram labeling - see "parts" below). A "label" item
+      // leaves options/answer/multiSelect unset; an "mcq" item leaves parts
+      // unset - real validation of which fields are required lives in
+      // validExamQuestion, not this schema, so Gemini is never forced to
+      // fill in a field that doesn't apply to the kind it picked.
+      kind: { type: "STRING" },
       question: { type: "STRING" },
-      options: { type: "ARRAY", items: { type: "STRING" }, minItems: 2, maxItems: 6 },
+      options: { type: "ARRAY", items: { type: "STRING" } },
       // Requested as an array even for single-answer questions - Gemini's
       // schema format can't express "integer OR array of integers".
-      answer: { type: "ARRAY", items: { type: "INTEGER" }, minItems: 1 },
+      answer: { type: "ARRAY", items: { type: "INTEGER" } },
       multiSelect: { type: "BOOLEAN" },
       needsImage: { type: "BOOLEAN" },
       // True only when the source question wasn't already multiple-choice
       // (short answer, fill-in-the-blank, "explain why") and Gemini wrote
       // 3 wrong options to accompany the 1 correct answer from the key.
       synthesized: { type: "BOOLEAN" },
+      // Only for "label" items: one entry per lettered blank on the
+      // diagram, e.g. {letter: "a", answer: "Axon"}.
+      parts: {
+        type: "ARRAY",
+        items: {
+          type: "OBJECT",
+          properties: { letter: { type: "STRING" }, answer: { type: "STRING" } },
+          required: ["letter", "answer"],
+          propertyOrdering: ["letter", "answer"],
+        },
+      },
       explanation: { type: "STRING" },
       topic: { type: "STRING" },
     },
     required: [
       "originalNumber",
       "section",
+      "kind",
       "question",
-      "options",
-      "answer",
-      "multiSelect",
       "needsImage",
       "synthesized",
       "explanation",
@@ -175,12 +192,14 @@ const EXAM_QUESTION_SCHEMA = {
     propertyOrdering: [
       "originalNumber",
       "section",
+      "kind",
       "question",
       "options",
       "answer",
       "multiSelect",
       "needsImage",
       "synthesized",
+      "parts",
       "explanation",
       "topic",
     ],
@@ -188,19 +207,33 @@ const EXAM_QUESTION_SCHEMA = {
 };
 
 function validExamQuestion(q) {
+  if (
+    !q ||
+    !Number.isInteger(q.originalNumber) ||
+    typeof q.question !== "string" ||
+    q.question.length <= 3 ||
+    typeof q.explanation !== "string"
+  ) {
+    return false;
+  }
+  if (q.kind === "label") {
+    return (
+      Array.isArray(q.parts) &&
+      q.parts.length >= 2 &&
+      q.parts.length <= 10 &&
+      q.parts.every(
+        (p) => p && typeof p.letter === "string" && p.letter.trim() && typeof p.answer === "string" && p.answer.trim()
+      )
+    );
+  }
   return (
-    q &&
-    Number.isInteger(q.originalNumber) &&
-    typeof q.question === "string" &&
-    q.question.length > 3 &&
     Array.isArray(q.options) &&
     q.options.length >= 2 &&
     q.options.length <= 6 &&
     q.options.every((o) => typeof o === "string" && o.length > 0) &&
     Array.isArray(q.answer) &&
     q.answer.length >= 1 &&
-    q.answer.every((i) => Number.isInteger(i) && i >= 0 && i < q.options.length) &&
-    typeof q.explanation === "string"
+    q.answer.every((i) => Number.isInteger(i) && i >= 0 && i < q.options.length)
   );
 }
 
@@ -211,6 +244,20 @@ function examQuestionIssues(q) {
   if (!q || typeof q !== "object") return ["not an object"];
   if (!Number.isInteger(q.originalNumber)) issues.push("originalNumber");
   if (typeof q.question !== "string" || q.question.length <= 3) issues.push("question");
+  if (typeof q.explanation !== "string") issues.push("explanation");
+  if (q.kind === "label") {
+    if (
+      !Array.isArray(q.parts) ||
+      q.parts.length < 2 ||
+      q.parts.length > 10 ||
+      !q.parts.every(
+        (p) => p && typeof p.letter === "string" && p.letter.trim() && typeof p.answer === "string" && p.answer.trim()
+      )
+    ) {
+      issues.push("parts");
+    }
+    return issues;
+  }
   if (
     !Array.isArray(q.options) ||
     q.options.length < 2 ||
@@ -226,7 +273,6 @@ function examQuestionIssues(q) {
   ) {
     issues.push("answer");
   }
-  if (typeof q.explanation !== "string") issues.push("explanation");
   return issues;
 }
 
@@ -297,14 +343,26 @@ actions.getTest = async ({ subjectId, length = 30 }) => {
   const approved = all.filter((q) => q.status === "approved");
   const picked = shuffle(approved).slice(0, Math.min(length, approved.length));
   // Answers and explanations are withheld until the test is submitted.
-  const questions = picked.map((q) => ({
-    id: q.id,
-    question: q.question,
-    topic: q.topic || "",
-    options: shuffle(q.options),
-    multiSelect: q.multiSelect === true,
-    hasImage: q.hasImage === true,
-  }));
+  const questions = picked.map((q) =>
+    q.kind === "label"
+      ? {
+          id: q.id,
+          kind: "label",
+          question: q.question,
+          topic: q.topic || "",
+          hasImage: q.hasImage === true,
+          letters: q.parts.map((p) => p.letter),
+          bank: shuffle(q.parts.map((p) => p.answer)),
+        }
+      : {
+          id: q.id,
+          question: q.question,
+          topic: q.topic || "",
+          options: shuffle(q.options),
+          multiSelect: q.multiSelect === true,
+          hasImage: q.hasImage === true,
+        }
+  );
   return { questions, bankSize: approved.length };
 };
 
@@ -322,6 +380,22 @@ function isCorrect(q, chosen) {
   return chosen === correct[0];
 }
 
+// Partial credit, one labeled blank at a time - a near-miss on an 8-part
+// diagram shouldn't score the same as a total miss the way all-or-nothing
+// multi-select does.
+function labelResult(q, chosen) {
+  const chosenMap = chosen && typeof chosen === "object" ? chosen : {};
+  const rightCount = q.parts.filter((p) => chosenMap[p.letter] === p.answer).length;
+  return {
+    chosen: chosenMap,
+    correctAnswer: Object.fromEntries(q.parts.map((p) => [p.letter, p.answer])),
+    rightCount,
+    partCount: q.parts.length,
+    score: rightCount / q.parts.length,
+    isCorrect: rightCount === q.parts.length,
+  };
+}
+
 actions.submitTest = async ({ student, subjectId, responses }) => {
   if (!STUDENTS.includes(student)) return { error: "Unknown student" };
   const all = await subjectQuestions(subjectId);
@@ -330,20 +404,36 @@ actions.submitTest = async ({ student, subjectId, responses }) => {
   const results = responses.map((r) => {
     const q = byId[r.id];
     if (!q) return null;
+    if (q.kind === "label") {
+      return {
+        id: q.id,
+        question: q.question,
+        topic: q.topic || "",
+        kind: "label",
+        explanation: q.explanation,
+        hasImage: q.hasImage === true,
+        ...labelResult(q, r.chosen),
+      };
+    }
     const correct = correctTexts(q);
+    const correctlyAnswered = isCorrect(q, r.chosen);
     return {
       id: q.id,
       question: q.question,
       topic: q.topic || "",
       chosen: r.chosen ?? null,
       correctAnswer: q.multiSelect === true ? correct : correct[0],
-      isCorrect: isCorrect(q, r.chosen),
+      isCorrect: correctlyAnswered,
+      score: correctlyAnswered ? 1 : 0,
       explanation: q.explanation,
       hasImage: q.hasImage === true,
     };
   }).filter(Boolean);
 
-  const correct = results.filter((r) => r.isCorrect).length;
+  // Rounded once here so every downstream reader (ScorePlot, ScoreBoard,
+  // the results header) can keep treating `correct` as a plain number -
+  // no display code needs to know partial-credit questions exist.
+  const correct = Math.round(results.reduce((sum, r) => sum + r.score, 0) * 10) / 10;
   const takenAt = new Date().toISOString();
 
   await ddb.send(
@@ -559,9 +649,18 @@ Rules:
   rephrase it slightly to read naturally as an MCQ stem. Set "synthesized": true for
   these. Leave "synthesized": false for anything extracted verbatim, including
   true/false.
-- Skip matching questions (draw a line connecting X to Y) and multi-blank
-  diagram-labeling questions (e.g. "(a-f) label the parts of this diagram") entirely -
-  don't try to force them into a single multiple-choice question.
+- "kind" is "mcq" for an ordinary or true/false multiple-choice question (including a
+  synthesized one), or "label" for a multi-blank diagram-labeling question (e.g. "(a-f)
+  label the parts of this diagram"). For "label" questions, read each letter's correct
+  term from the key or diagram legend and list them in "parts" as {letter, answer} pairs,
+  one per blank - leave "options", "answer", and "multiSelect" unset for these, and don't
+  try to force the blanks into a single multiple-choice question. If a labeling question
+  also has its own separate single-answer sub-question riding along (e.g. "(a-f) label
+  this diagram... g. what type of structure is labelled 'B'?"), extract that sub-question
+  as its own separate "mcq" item in addition to the "label" item for the blanks - both
+  refer to the same diagram, so both need "needsImage": true.
+- Skip matching questions (draw a line connecting one column to another) entirely - a
+  "label" item can't represent that shape either.
 - Skip breadboard, hands-on, or physical-construction tasks entirely - they don't fit a
   written practice test.
 - A diagram is never a reason to leave a question out. If it can be adequately described
@@ -600,30 +699,34 @@ ${stems.length ? `\nSkip any question that substantially duplicates one of these
 
   for (const q of parsed) {
     const id = uid();
-    const multiSelect = q.multiSelect === true;
-    await ddb.send(
-      new PutCommand({
-        TableName: TABLE,
-        Item: {
-          pk: `SUBJECT#${subjectId}`,
-          sk: `Q#${id}`,
-          id,
-          question: q.question,
-          options: q.options,
-          answer: multiSelect ? q.answer : q.answer[0],
-          multiSelect,
-          needsImage: q.needsImage === true,
-          synthesized: q.synthesized === true,
-          explanation: q.explanation,
-          topic: q.topic || "",
-          status: "pending",
-          sourceLabel,
-          section: q.section || "",
-          originalNumber: q.originalNumber,
-          createdAt: new Date().toISOString(),
-        },
-      })
-    );
+    const kind = q.kind === "label" ? "label" : "mcq";
+    const item = {
+      pk: `SUBJECT#${subjectId}`,
+      sk: `Q#${id}`,
+      id,
+      kind,
+      question: q.question,
+      // A labeling question is definitionally about the diagram - forced
+      // true here regardless of what Gemini reported.
+      needsImage: kind === "label" ? true : q.needsImage === true,
+      synthesized: kind === "label" ? false : q.synthesized === true,
+      explanation: q.explanation,
+      topic: q.topic || "",
+      status: "pending",
+      sourceLabel,
+      section: q.section || "",
+      originalNumber: q.originalNumber,
+      createdAt: new Date().toISOString(),
+    };
+    if (kind === "label") {
+      item.parts = q.parts.map((p) => ({ letter: p.letter, answer: p.answer }));
+    } else {
+      const multiSelect = q.multiSelect === true;
+      item.options = q.options;
+      item.answer = multiSelect ? q.answer : q.answer[0];
+      item.multiSelect = multiSelect;
+    }
+    await ddb.send(new PutCommand({ TableName: TABLE, Item: item }));
   }
   return { added: parsed.length };
 };
@@ -634,9 +737,11 @@ actions.listQuestions = async ({ subjectId, status }) => {
   return {
     questions: filtered.map((q) => ({
       id: q.id,
+      kind: q.kind || "mcq",
       question: q.question,
       options: q.options,
       answer: q.answer,
+      parts: q.parts,
       explanation: q.explanation,
       topic: q.topic,
       status: q.status,
@@ -659,8 +764,19 @@ actions.updateQuestion = async ({ subjectId, questionId, patch }) => {
     const current = await ddb.send(
       new GetCommand({ TableName: TABLE, Key: { pk: `SUBJECT#${subjectId}`, sk: `Q#${questionId}` } })
     );
-    if (current.Item?.needsImage === true && current.Item?.hasImage !== true) {
+    const item = current.Item || {};
+    if (item.needsImage === true && item.hasImage !== true) {
       return { error: "Attach an image before approving this question." };
+    }
+    if ((item.kind || "mcq") === "label") {
+      const parts = patch.parts !== undefined ? patch.parts : item.parts;
+      const partsOk =
+        Array.isArray(parts) &&
+        parts.length >= 2 &&
+        parts.every((p) => p && String(p.letter || "").trim() && String(p.answer || "").trim());
+      if (!partsOk) {
+        return { error: "Every labeled part needs a letter and a correct term before this can be approved." };
+      }
     }
   }
   const fields = [
@@ -671,6 +787,7 @@ actions.updateQuestion = async ({ subjectId, questionId, patch }) => {
     "topic",
     "status",
     "multiSelect",
+    "parts",
   ].filter((f) => patch[f] !== undefined);
   if (!fields.length) return { updated: false };
   await ddb.send(

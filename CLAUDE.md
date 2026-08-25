@@ -57,6 +57,23 @@ side is gated by a passcode checked server-side.
   correct answer read from the key, turning it into an ordinary MCQ — flagged in the
   review queue since it's the one place import questions aren't purely verbatim; read
   the AI-written distractors with extra scrutiny before approving.
+- **`kind` is an optional field, same absent-means-default convention.** Missing means
+  `"mcq"` (every question before labeling questions existed, and everything
+  `generateBatch` still writes). `"label"` is a multi-blank diagram-labeling question
+  (e.g. "(a-f) label the parts of this diagram") — it stores `parts: [{letter, answer}]`
+  instead of `options`/`answer`/`multiSelect`, always has `needsImage: true` (forced
+  server-side regardless of what Gemini reports — the question is definitionally about
+  the diagram), and is graded with **partial credit per part**, not all-or-nothing like
+  multi-select. A student picks one word-bank entry per letter (`getTest` sends `letters`
+  + a shuffled `bank` of the correct terms, no distractors — same "compare by text against
+  the server's own data" grading primitive as everything else); free-text label answers
+  were deliberately avoided for the same reason free-response grading was ruled out for
+  synthesized MCQ.
+- **`correct` on an `ATTEMPT#` row can be fractional, not always an integer.** Labeling
+  questions' partial credit means `submitTest` sums fractional per-question scores, then
+  rounds to 1 decimal once before writing the row. Every reader (`ScorePlot.jsx`,
+  `ScoreBoard`, the results header) just formats whatever number is there — don't add a
+  `Number.isInteger(correct)` assumption anywhere in a future change.
 - **Gemini 3.x rejects `temperature`, `top_p`, `top_k`.** Don't add them.
 - Uploaded files are never stored — each is condensed to an outline, and generation draws
   on the accumulated outlines. This is deliberate: keeps the table small and lets the bank
@@ -178,10 +195,19 @@ correct answer from the key and writes 3 plausible wrong options to make an ordi
 4-option question, flagged `synthesized: true` (see Pitfalls) for extra coach scrutiny.
 This was chosen over building a separate free-response question type with self-grading —
 keeps every question gradable the exact same server-side way, no changes to `getTest`/
-`submitTest`/`correctTexts`/`isCorrect`/the test-taking UI at all. Multi-pair matching
-("draw a line connecting X to Y") and multi-blank diagram-labeling ("(a-f) label the
-parts of this diagram") remain unsupported and are silently skipped — a single MCQ item
-can't represent either shape, and this needs its own future design if ever tackled.
+`submitTest`/`correctTexts`/`isCorrect`/the test-taking UI at all.
+
+**Multi-blank diagram-labeling ("(a-f) label the parts of this diagram") is built as its
+own `kind: "label"`** (see Pitfalls) — found to be common enough on real Anatomy exams
+(discovered when an import only surfaced 1 of 3 expected image questions; the other two
+turned out to be exactly this format) to be worth its own data shape rather than staying
+skipped. When a labeling question has a riding-along single-answer sub-question (e.g.
+"(a-f) label this diagram... g. what type of structure is labelled 'B'?"), import
+extracts that sub-question as a separate ordinary `"mcq"` item alongside the `"label"`
+item for the blanks — both need their own image attached. Multi-pair matching ("draw a
+line connecting X to Y") remains unsupported and is silently skipped — a lettered-diagram
+shape can't represent two independent lists either, and this still needs its own future
+design if ever tackled.
 
 Skip breadboard/hands-on tasks entirely (already enforced in the import prompt).
 Deduplicate on import — the three sample Circuit Lab exams overlap heavily on GFCI, fuses

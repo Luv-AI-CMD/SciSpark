@@ -6,6 +6,11 @@ const TEST_LENGTH = 30;
 
 function formatAnswer(x) {
   if (Array.isArray(x)) return x.join(", ");
+  if (x && typeof x === "object") {
+    return Object.entries(x)
+      .map(([k, v]) => `${k.toUpperCase()}: ${v}`)
+      .join(", ");
+  }
   return x ?? "";
 }
 
@@ -85,6 +90,16 @@ export default function Test({ student, subject, onDone }) {
     }
   }
 
+  function pickLabel(q, letter, value) {
+    const current = { ...(answers[q.id] || {}) };
+    if (value) current[letter] = value;
+    else delete current[letter];
+    const updated = { ...answers };
+    if (Object.keys(current).length) updated[q.id] = current;
+    else delete updated[q.id];
+    setAnswers(updated);
+  }
+
   async function finish() {
     const unanswered = questions.length - Object.keys(answers).length;
     if (unanswered > 0) {
@@ -162,6 +177,11 @@ export default function Test({ student, subject, onDone }) {
                 ) : (
                   <p className="progress-note">Loading image…</p>
                 ))}
+              {r.kind === "label" && (
+                <p className="progress-note">
+                  {r.rightCount} of {r.partCount} parts correct
+                </p>
+              )}
               {!r.isCorrect && (
                 <p className="answer-line">
                   You chose <span className="wrong-pick">{formatAnswer(r.chosen) || "nothing"}</span>
@@ -226,22 +246,39 @@ export default function Test({ student, subject, onDone }) {
           <p className="progress-note">Loading image…</p>
         ))}
 
-      {q.options.map((opt, i) => {
-        const selected = q.multiSelect
-          ? Array.isArray(answers[q.id]) && answers[q.id].includes(opt)
-          : answers[q.id] === opt;
-        return (
-          <button
-            key={i}
-            className={`option ${selected ? "picked" : ""}`}
-            onClick={() => pickOption(q, opt)}
-          >
-            <span className={`option-mark ${q.multiSelect ? "square" : ""} ${selected ? "on" : ""}`} />
-            <span className="option-tag">{LETTERS[i]}</span>
-            <span>{opt}</span>
-          </button>
-        );
-      })}
+      {q.kind === "label"
+        ? q.letters.map((letter) => (
+            <div key={letter} className="row" style={{ marginBottom: 8 }}>
+              <span className="option-tag">{letter.toUpperCase()}</span>
+              <select
+                value={(answers[q.id] && answers[q.id][letter]) || ""}
+                onChange={(e) => pickLabel(q, letter, e.target.value)}
+              >
+                <option value="">—</option>
+                {q.bank.map((term, i) => (
+                  <option key={i} value={term}>
+                    {term}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ))
+        : q.options.map((opt, i) => {
+            const selected = q.multiSelect
+              ? Array.isArray(answers[q.id]) && answers[q.id].includes(opt)
+              : answers[q.id] === opt;
+            return (
+              <button
+                key={i}
+                className={`option ${selected ? "picked" : ""}`}
+                onClick={() => pickOption(q, opt)}
+              >
+                <span className={`option-mark ${q.multiSelect ? "square" : ""} ${selected ? "on" : ""}`} />
+                <span className="option-tag">{LETTERS[i]}</span>
+                <span>{opt}</span>
+              </button>
+            );
+          })}
 
       <hr className="divider" />
       <div className="spread">
