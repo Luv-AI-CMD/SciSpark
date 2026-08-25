@@ -92,3 +92,32 @@ export function readFile(file) {
     reject(new Error(`${name} isn't a supported type. Use PDF, PNG, JPG, or plain text.`));
   });
 }
+
+// Downscales a manually-attached image (a circuit diagram, Punnett square,
+// anatomy photo, etc.) to a longest side of 800px before it's sent, so the
+// stored DynamoDB item stays well under the 400KB item cap.
+export function readImageForAttach(file) {
+  return new Promise((resolve, reject) => {
+    if (!/^image\/(png|jpeg|gif|webp)$/.test(file.type)) {
+      reject(new Error(`${file.name} isn't a supported image type. Use PNG, JPG, GIF, or WEBP.`));
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error(`Could not read ${file.name}.`));
+    };
+    img.onload = () => {
+      const scale = Math.min(1, 800 / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+      resolve({ mediaType: "image/jpeg", data: dataUrl.split(",")[1] });
+    };
+    img.src = url;
+  });
+}

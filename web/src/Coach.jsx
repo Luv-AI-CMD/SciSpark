@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { call, readFile } from "./api.js";
+import { call, readFile, readImageForAttach } from "./api.js";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const BATCH = 5;
@@ -443,7 +443,8 @@ function SubjectWorkspace({ subject, pin, students, onChanged, onScoresChanged }
         <h2 className="panel-title">Review queue · {pending.length} waiting</h2>
         <p className="note">
           Check the marked answer on each one. Generated questions are usually right, but a wrong key teaches
-          a wrong fact — so read before approving.
+          a wrong fact — so read before approving. A question tagged "Needs image" can't be approved until
+          you attach one.
         </p>
         {!pending.length && <p className="progress-note">Queue is empty.</p>}
         {pending.map((q) => (
@@ -528,6 +529,49 @@ function QuestionEditor({ q, subjectId, pin, onChanged }) {
   }));
   const [saving, setSaving] = useState(false);
 
+  // Set once at import/generation, never re-derived on this component.
+  const needsImage = q.needsImage === true;
+  // Local, so attach/remove reflect immediately without a parent reload -
+  // same reasoning as why `draft` itself only syncs back on save.
+  const [hasImage, setHasImage] = useState(q.hasImage === true);
+  const [imageUrl, setImageUrl] = useState(null);
+  const [imageBusy, setImageBusy] = useState(false);
+  const [imageError, setImageError] = useState("");
+
+  useEffect(() => {
+    if (!hasImage) {
+      setImageUrl(null);
+      return;
+    }
+    let cancelled = false;
+    call("getImage", { subjectId, questionId: q.id }, pin).then((res) => {
+      if (!cancelled && res.data) setImageUrl(`data:${res.mediaType};base64,${res.data}`);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [hasImage, subjectId, q.id, pin]);
+
+  async function attachImage(file) {
+    setImageBusy(true);
+    setImageError("");
+    try {
+      const { mediaType, data } = await readImageForAttach(file);
+      await call("attachImage", { subjectId, questionId: q.id, mediaType, data }, pin);
+      setHasImage(true);
+    } catch (e) {
+      setImageError(e.message);
+    }
+    setImageBusy(false);
+  }
+
+  async function removeImage() {
+    setImageBusy(true);
+    await call("removeImage", { subjectId, questionId: q.id }, pin);
+    setHasImage(false);
+    setImageBusy(false);
+  }
+
   const patch = (fields) => setDraft({ ...draft, ...fields });
   const setOption = (i, value) => {
     const options = [...draft.options];
@@ -574,6 +618,7 @@ function QuestionEditor({ q, subjectId, pin, onChanged }) {
   }
 
   const hasAnswer = draft.multiSelect ? draft.answer.length > 0 : true;
+  const imageOk = !needsImage || hasImage;
   const primaryStatus = q.status === "approved" ? "pending" : "approved";
   const primaryLabel = q.status === "approved" ? "Unapprove" : "Approve";
 
@@ -615,6 +660,34 @@ function QuestionEditor({ q, subjectId, pin, onChanged }) {
           {draft.multiSelect ? "Multi-select" : "Single-select"}
         </button>
       </div>
+      {(needsImage || hasImage) && (
+        <div className="stack" style={{ marginTop: 8 }}>
+          {needsImage && !hasImage && (
+            <p className="error">Needs image — attach one before this can be approved.</p>
+          )}
+          {imageUrl && (
+            <img src={imageUrl} alt="" style={{ maxWidth: 240, border: "1px solid var(--grid)" }} />
+          )}
+          <div className="row">
+            <input
+              type="file"
+              accept="image/*"
+              disabled={imageBusy}
+              onChange={(e) => {
+                const file = e.target.files[0];
+                if (file) attachImage(file);
+                e.target.value = "";
+              }}
+            />
+            {hasImage && (
+              <button className="btn btn-quiet btn-sm" disabled={imageBusy} onClick={removeImage}>
+                Remove image
+              </button>
+            )}
+          </div>
+          {imageError && <p className="error">{imageError}</p>}
+        </div>
+      )}
       <textarea rows="2" value={draft.question} onChange={(e) => patch({ question: e.target.value })} style={{ marginTop: 8 }} />
       <div className="stack" style={{ marginTop: 8 }}>
         {draft.options.map((opt, i) => {
@@ -665,7 +738,7 @@ function QuestionEditor({ q, subjectId, pin, onChanged }) {
       <div className="row" style={{ marginTop: 8 }}>
         <button
           className="btn"
-          disabled={saving || (primaryStatus === "approved" && !hasAnswer)}
+          disabled={saving || (primaryStatus === "approved" && (!hasAnswer || !imageOk))}
           onClick={() => send(primaryStatus)}
         >
           {primaryLabel}

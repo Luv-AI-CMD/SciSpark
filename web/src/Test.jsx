@@ -17,6 +17,10 @@ export default function Test({ student, subject, onDone }) {
   const [result, setResult] = useState(null);
   const [showAll, setShowAll] = useState(false);
   const [error, setError] = useState("");
+  // Keyed by question id, so revisiting a question via Back/Next doesn't
+  // re-fetch. Images are stored as separate DynamoDB records and pulled
+  // lazily per question rather than bundled into getTest/submitTest.
+  const [imageCache, setImageCache] = useState({});
 
   useEffect(() => {
     let cancelled = false;
@@ -31,6 +35,42 @@ export default function Test({ student, subject, onDone }) {
       cancelled = true;
     };
   }, [subject.id]);
+
+  useEffect(() => {
+    const q = questions[at];
+    if (!q || !q.hasImage || imageCache[q.id]) return;
+    let cancelled = false;
+    call("getImage", { subjectId: subject.id, questionId: q.id }).then((res) => {
+      if (!cancelled && res.data) {
+        setImageCache((c) => ({ ...c, [q.id]: `data:${res.mediaType};base64,${res.data}` }));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [at, questions, subject.id, imageCache]);
+
+  useEffect(() => {
+    if (!result) return;
+    const toFetch = result.results.filter((r) => r.hasImage && !imageCache[r.id]);
+    if (!toFetch.length) return;
+    let cancelled = false;
+    Promise.all(
+      toFetch.map((r) =>
+        call("getImage", { subjectId: subject.id, questionId: r.id }).then((res) => [r.id, res])
+      )
+    ).then((pairs) => {
+      if (cancelled) return;
+      setImageCache((c) => {
+        const next = { ...c };
+        for (const [id, res] of pairs) if (res.data) next[id] = `data:${res.mediaType};base64,${res.data}`;
+        return next;
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [result, subject.id, imageCache]);
 
   function pickOption(q, opt) {
     if (q.multiSelect) {
@@ -116,6 +156,12 @@ export default function Test({ student, subject, onDone }) {
                 <span className="qnum">{r.topic || "—"}</span>
               </p>
               <p>{r.question}</p>
+              {r.hasImage &&
+                (imageCache[r.id] ? (
+                  <img src={imageCache[r.id]} alt="" className="question-image" />
+                ) : (
+                  <p className="progress-note">Loading image…</p>
+                ))}
               {!r.isCorrect && (
                 <p className="answer-line">
                   You chose <span className="wrong-pick">{formatAnswer(r.chosen) || "nothing"}</span>
@@ -173,6 +219,12 @@ export default function Test({ student, subject, onDone }) {
         Question {at + 1} of {questions.length}
       </div>
       <p className="qtext">{q.question}</p>
+      {q.hasImage &&
+        (imageCache[q.id] ? (
+          <img src={imageCache[q.id]} alt="" className="question-image" />
+        ) : (
+          <p className="progress-note">Loading image…</p>
+        ))}
 
       {q.options.map((opt, i) => {
         const selected = q.multiSelect

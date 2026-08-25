@@ -175,6 +175,7 @@ button:focus-visible, .subject-card:focus-visible, .bubble:focus-visible {
 
 .qnum { font-family: var(--mono); font-size: 12px; color: var(--ink-2); letter-spacing: 0.1em; }
 .qtext { font-family: var(--display); font-size: 21px; line-height: 1.4; margin: 8px 0 20px; font-weight: 500; }
+.question-image { display: block; max-width: 100%; border: 1px solid var(--rule); margin: -10px 0 20px; }
 .option {
   display: flex; gap: 12px; align-items: flex-start;
   width: 100%; text-align: left;

@@ -3,6 +3,7 @@ import {
   DynamoDBDocumentClient,
   PutCommand,
   QueryCommand,
+  GetCommand,
   DeleteCommand,
   UpdateCommand,
 } from "@aws-sdk/lib-dynamodb";
@@ -147,16 +148,18 @@ const EXAM_QUESTION_SCHEMA = {
       // schema format can't express "integer OR array of integers".
       answer: { type: "ARRAY", items: { type: "INTEGER" }, minItems: 1 },
       multiSelect: { type: "BOOLEAN" },
+      needsImage: { type: "BOOLEAN" },
       explanation: { type: "STRING" },
       topic: { type: "STRING" },
     },
-    required: ["originalNumber", "question", "options", "answer", "multiSelect", "explanation", "topic"],
+    required: ["originalNumber", "question", "options", "answer", "multiSelect", "needsImage", "explanation", "topic"],
     propertyOrdering: [
       "originalNumber",
       "question",
       "options",
       "answer",
       "multiSelect",
+      "needsImage",
       "explanation",
       "topic",
     ],
@@ -253,6 +256,7 @@ actions.getTest = async ({ subjectId, length = 30 }) => {
     topic: q.topic || "",
     options: shuffle(q.options),
     multiSelect: q.multiSelect === true,
+    hasImage: q.hasImage === true,
   }));
   return { questions, bankSize: approved.length };
 };
@@ -288,6 +292,7 @@ actions.submitTest = async ({ student, subjectId, responses }) => {
       correctAnswer: q.multiSelect === true ? correct : correct[0],
       isCorrect: isCorrect(q, r.chosen),
       explanation: q.explanation,
+      hasImage: q.hasImage === true,
     };
   }).filter(Boolean);
 
@@ -501,8 +506,12 @@ Rules:
 - If a question depends on a diagram or figure, and it can be adequately described in
   words (the way some exams already write circuit questions - e.g. "a 12 V battery in
   series with a 4 Ω resistor feeding a parallel combination of 6 Ω and 3 Ω"), fold that
-  description into the question text so it stays answerable without the image. If it
-  can't be reasonably described in words, skip the question rather than guessing.
+  description into the question text and set "needsImage": false. If it can't be
+  reasonably described in words (a Punnett square, a pedigree chart, an anatomical
+  diagram, a multi-loop circuit schematic), still extract the question stem, options,
+  and correct answer exactly as printed - you can see the diagram in the PDF even
+  though the reviewer can't yet - and set "needsImage": true. Never skip a question
+  just because it needs a diagram; the coach attaches one by hand afterward.
 - If a numbered question in this range doesn't exist in the PDF, just omit it.
 - The topic is a 2-4 word label.
 ${stems.length ? `\nSkip any question that substantially duplicates one of these already in the bank, even if reworded:\n${stems.join("\n")}` : ""}`,
@@ -531,6 +540,7 @@ ${stems.length ? `\nSkip any question that substantially duplicates one of these
           options: q.options,
           answer: multiSelect ? q.answer : q.answer[0],
           multiSelect,
+          needsImage: q.needsImage === true,
           explanation: q.explanation,
           topic: q.topic || "",
           status: "pending",
@@ -557,6 +567,8 @@ actions.listQuestions = async ({ subjectId, status }) => {
       topic: q.topic,
       status: q.status,
       multiSelect: q.multiSelect === true,
+      needsImage: q.needsImage === true,
+      hasImage: q.hasImage === true,
       sourceLabel: q.sourceLabel,
       originalNumber: q.originalNumber,
     })),
@@ -566,6 +578,14 @@ actions.listQuestions = async ({ subjectId, status }) => {
 actions.updateQuestion = async ({ subjectId, questionId, patch }) => {
   if (patch.multiSelect === true && (!Array.isArray(patch.answer) || patch.answer.length === 0)) {
     return { error: "A multi-select question needs at least one correct answer." };
+  }
+  if (patch.status === "approved") {
+    const current = await ddb.send(
+      new GetCommand({ TableName: TABLE, Key: { pk: `SUBJECT#${subjectId}`, sk: `Q#${questionId}` } })
+    );
+    if (current.Item?.needsImage === true && current.Item?.hasImage !== true) {
+      return { error: "Attach an image before approving this question." };
+    }
   }
   const fields = [
     "question",
@@ -593,7 +613,53 @@ actions.deleteQuestion = async ({ subjectId, questionId }) => {
   await ddb.send(
     new DeleteCommand({ TableName: TABLE, Key: { pk: `SUBJECT#${subjectId}`, sk: `Q#${questionId}` } })
   );
+  await ddb.send(
+    new DeleteCommand({ TableName: TABLE, Key: { pk: `SUBJECT#${subjectId}`, sk: `IMAGE#${questionId}` } })
+  );
   return { deleted: true };
+};
+
+// One image per question, keyed off the question's own id - no separate
+// id/pointer to track, and a replacement attach is just an overwrite.
+actions.attachImage = async ({ subjectId, questionId, mediaType, data }) => {
+  await ddb.send(
+    new PutCommand({
+      TableName: TABLE,
+      Item: { pk: `SUBJECT#${subjectId}`, sk: `IMAGE#${questionId}`, mediaType, data },
+    })
+  );
+  await ddb.send(
+    new UpdateCommand({
+      TableName: TABLE,
+      Key: { pk: `SUBJECT#${subjectId}`, sk: `Q#${questionId}` },
+      UpdateExpression: "SET hasImage = :v",
+      ExpressionAttributeValues: { ":v": true },
+    })
+  );
+  return { attached: true };
+};
+
+actions.removeImage = async ({ subjectId, questionId }) => {
+  await ddb.send(
+    new DeleteCommand({ TableName: TABLE, Key: { pk: `SUBJECT#${subjectId}`, sk: `IMAGE#${questionId}` } })
+  );
+  await ddb.send(
+    new UpdateCommand({
+      TableName: TABLE,
+      Key: { pk: `SUBJECT#${subjectId}`, sk: `Q#${questionId}` },
+      UpdateExpression: "REMOVE hasImage",
+    })
+  );
+  return { removed: true };
+};
+
+// Public (no coach pin) - students need this mid-test, same trust level as getTest.
+actions.getImage = async ({ subjectId, questionId }) => {
+  const res = await ddb.send(
+    new GetCommand({ TableName: TABLE, Key: { pk: `SUBJECT#${subjectId}`, sk: `IMAGE#${questionId}` } })
+  );
+  if (!res.Item) return { error: "No image found." };
+  return { mediaType: res.Item.mediaType, data: res.Item.data };
 };
 
 actions.clearAttempts = async ({ subjectId, student }) => {
@@ -638,6 +704,8 @@ const COACH_ONLY = new Set([
   "listQuestions",
   "updateQuestion",
   "deleteQuestion",
+  "attachImage",
+  "removeImage",
   "allScores",
   "clearAttempts",
 ]);

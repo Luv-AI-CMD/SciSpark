@@ -38,6 +38,13 @@ side is gated by a passcode checked server-side.
   Options are 2–6 items, not a fixed 4. Gemini generation itself is untouched (always
   4 options, single answer) — multi-select and non-4-option questions only come from the
   coach hand-editing a question in the review queue.
+- **`needsImage`/`hasImage` are optional booleans, same shape convention as
+  `multiSelect`.** Missing/undefined means false for both — never assume either key is
+  present on an older question row. `needsImage` is set once at import time (true when a
+  diagram couldn't be reasonably word-described) and never changes afterward; `hasImage`
+  flips true only via `attachImage` and false via `removeImage`. Neither is in
+  `updateQuestion`'s patchable field whitelist — they're only ever written by those two
+  actions and by import, never by the free-text "Save edits" path.
 - **Gemini 3.x rejects `temperature`, `top_p`, `top_k`.** Don't add them.
 - Uploaded files are never stored — each is condensed to an outline, and generation draws
   on the accumulated outlines. This is deliberate: keeps the table small and lets the bank
@@ -95,26 +102,34 @@ below — don't build one generic "attach a photo" system and assume it fits eve
 ## Approved but unbuilt
 
 Sample exam PDFs (three Circuit Lab tournaments, some with separate answer keys) live in
-`exams/` for testing the import pipeline. Exam import itself (verbatim extraction,
-test+key pairing, original question numbering, dedup) is built — see `importExamBatch` in
-the Lambda. Remaining, not yet built:
+`exams/` for testing the import pipeline. Exam import (verbatim extraction, test+key
+pairing, original question numbering, dedup) is built — see `importExamBatch` in the
+Lambda. Image-carrying questions are also built now, as **one generic mechanism used
+identically across every event**, replacing the event-specific split this section used
+to speculate about (generated diagrams for Heredity/Disease Detectives vs. real photos
+for Anatomy):
 
-1. **Circuit diagrams described in words** rather than cropped — Circuit-Lab-specific, not
-   a general figure-recovery strategy (see Planned events above). "A 12 V battery in series
-   with a 4 Ω resistor feeding a parallel combination of 6 Ω and 3 Ω" — the Pembroke Hill
-   test already writes its questions this way, and the import prompt already asks Gemini to
-   do the same when a diagram can be reasonably described. Recovers most figure-dependent
-   Circuit Lab items without needing stored images at all.
-2. **Images stored as separate DynamoDB records**, fetched lazily per question, downscaled
-   to ~800px in the browser first (400 KB item limit, base64 inflates by a third). Chosen
-   over S3 because it needs no new bucket, CORS, or IAM changes. This is driven mainly by
-   Anatomy (real photos) — Heredity and Disease Detectives likely want generated/described
-   diagrams instead of uploaded photos (see Planned events above), which may mean this
-   needs to be two different mechanisms, not one. Settle that design question before
-   building.
-3. **Manual image attach in the review queue.** Auto-cropping figures from PDFs was
-   considered and deferred: bounding-box errors pair a question with a neighbouring
-   figure, which is worse than no image.
+- Circuit diagrams that can be reasonably described in words still get folded straight
+  into the question text at import time (`needsImage: false`) — this stays
+  Circuit-Lab-specific, not a general figure-recovery strategy, and recovers most
+  figure-dependent Circuit Lab items without needing a stored image at all.
+- Anything that can't be word-described (a Punnett square, a pedigree chart, an
+  anatomical diagram, a multi-loop circuit schematic) is still extracted verbatim at
+  import time — question, options, and correct answer — but flagged `needsImage: true`
+  instead of being silently dropped. The coach then manually attaches an image to that
+  question in the review queue (a cropped screenshot of the source PDF, or a real photo
+  for Anatomy) via `attachImage`/`removeImage`/`getImage` in the Lambda. A question
+  flagged `needsImage` can't be approved until an image is attached — guarded both in the
+  review UI (`QuestionEditor`) and server-side in `updateQuestion`.
+- Images are stored as separate `IMAGE#{questionId}` DynamoDB records, not embedded on
+  the question item, fetched lazily per question, downscaled to 800px in the browser
+  first (`readImageForAttach` in `api.js`, JPEG quality 0.82 — comfortably under the
+  400 KB item limit). Auto-cropping figures from PDFs was considered and rejected:
+  bounding-box errors pair a question with a neighbouring figure, which is worse than no
+  image — attaching stays fully manual.
+
+Nothing about this is Anatomy-specific: the coach can attach an image to any question —
+imported or generated — at any time, not only ones import flagged.
 
 Skip breadboard/hands-on tasks entirely (already enforced in the import prompt).
 Deduplicate on import — the three sample Circuit Lab exams overlap heavily on GFCI, fuses
