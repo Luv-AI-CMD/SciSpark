@@ -142,6 +142,10 @@ const EXAM_QUESTION_SCHEMA = {
     type: "OBJECT",
     properties: {
       originalNumber: { type: "INTEGER" },
+      // Exams commonly restart question numbering inside each named section
+      // (e.g. three unrelated questions all printed as "Q11"), so the raw
+      // number alone isn't a reliable identifier - the section disambiguates.
+      section: { type: "STRING" },
       question: { type: "STRING" },
       options: { type: "ARRAY", items: { type: "STRING" }, minItems: 2, maxItems: 6 },
       // Requested as an array even for single-answer questions - Gemini's
@@ -149,17 +153,34 @@ const EXAM_QUESTION_SCHEMA = {
       answer: { type: "ARRAY", items: { type: "INTEGER" }, minItems: 1 },
       multiSelect: { type: "BOOLEAN" },
       needsImage: { type: "BOOLEAN" },
+      // True only when the source question wasn't already multiple-choice
+      // (short answer, fill-in-the-blank, "explain why") and Gemini wrote
+      // 3 wrong options to accompany the 1 correct answer from the key.
+      synthesized: { type: "BOOLEAN" },
       explanation: { type: "STRING" },
       topic: { type: "STRING" },
     },
-    required: ["originalNumber", "question", "options", "answer", "multiSelect", "needsImage", "explanation", "topic"],
-    propertyOrdering: [
+    required: [
       "originalNumber",
+      "section",
       "question",
       "options",
       "answer",
       "multiSelect",
       "needsImage",
+      "synthesized",
+      "explanation",
+      "topic",
+    ],
+    propertyOrdering: [
+      "originalNumber",
+      "section",
+      "question",
+      "options",
+      "answer",
+      "multiSelect",
+      "needsImage",
+      "synthesized",
       "explanation",
       "topic",
     ],
@@ -181,6 +202,32 @@ function validExamQuestion(q) {
     q.answer.every((i) => Number.isInteger(i) && i >= 0 && i < q.options.length) &&
     typeof q.explanation === "string"
   );
+}
+
+// Diagnostic only - names which check(s) validExamQuestion failed, so a
+// batch that comes back empty shows *why* in CloudWatch instead of just "0 added".
+function examQuestionIssues(q) {
+  const issues = [];
+  if (!q || typeof q !== "object") return ["not an object"];
+  if (!Number.isInteger(q.originalNumber)) issues.push("originalNumber");
+  if (typeof q.question !== "string" || q.question.length <= 3) issues.push("question");
+  if (
+    !Array.isArray(q.options) ||
+    q.options.length < 2 ||
+    q.options.length > 6 ||
+    !q.options.every((o) => typeof o === "string" && o.length > 0)
+  ) {
+    issues.push("options");
+  }
+  if (
+    !Array.isArray(q.answer) ||
+    q.answer.length < 1 ||
+    !q.answer.every((i) => Number.isInteger(i) && i >= 0 && i < (q.options?.length || 0))
+  ) {
+    issues.push("answer");
+  }
+  if (typeof q.explanation !== "string") issues.push("explanation");
+  return issues;
 }
 
 /* ---------- Storage helpers ---------- */
@@ -465,19 +512,17 @@ ${stems.length ? `\nDo not repeat these existing questions:\n${stems.join("\n")}
   return { added: parsed.length };
 };
 
-// Extracts one question-number range from an exam PDF (plus its answer key,
-// if separate) and writes it to the review queue. The frontend calls this
-// repeatedly per range, same batching reason as generateBatch: a slow or
-// truncated response only loses one range, not the whole import.
-actions.importExamBatch = async ({
-  subjectId,
-  subjectName,
-  sourceLabel,
-  testFile,
-  keyFile,
-  rangeStart,
-  rangeEnd,
-}) => {
+// Extracts up to 10 not-yet-seen questions from an exam PDF (plus its answer
+// key, if separate) and writes them to the review queue. Driven by dedup
+// rather than a numeric range: exams commonly restart question numbering
+// inside each named section (three different questions can all be printed
+// as "Q11"), so "questions 11-20" doesn't correspond to any fixed slice of
+// content and can pull mismatched or duplicate-numbered items from
+// different sections into one batch. The frontend calls this repeatedly
+// until it sees two zero-added calls in a row (or a safety cap trips), same
+// batching-for-resilience reason as generateBatch: a slow or truncated
+// response only loses one batch, not the whole import.
+actions.importExamBatch = async ({ subjectId, subjectName, sourceLabel, testFile, keyFile }) => {
   const parts = [{ inlineData: { mimeType: "application/pdf", data: testFile.data } }];
   if (keyFile) parts.push({ inlineData: { mimeType: "application/pdf", data: keyFile.data } });
 
@@ -489,42 +534,69 @@ actions.importExamBatch = async ({
       keyFile ? "; the second PDF is its answer key" : " with its answer key included"
     }.
 
-Extract questions numbered ${rangeStart} through ${rangeEnd} from the test, VERBATIM - exact
-wording, exact option text. Do not rephrase, simplify, or renumber.
+Extract up to 10 questions from the test, VERBATIM where the source is already
+multiple-choice or true/false - exact wording, exact option text. Do not rephrase,
+simplify, or renumber those.
 
 Rules:
 - "originalNumber" is the question's number as printed in the exam.
-- "answer" is the zero-based index/indices of the correct option(s). Read them from the
+- "section" is the named section/part this question is printed under (e.g. "Nervous
+  System"). Empty string "" if the exam has no named sections. Question numbering
+  commonly restarts at 1 in each section - always report the section so same-numbered
+  questions from different sections aren't confused with each other.
+- "answer" is the zero-based index/indices of the correct option(s), read from the
   answer key, including any visual marking (color, bold, circling) - you can see the PDF
-  directly, so use that rather than guessing from the question text alone.
-- Set "multiSelect": true for "select all that apply" style questions (even if only one
+  directly, so use that rather than guessing from the question text alone. Set
+  "multiSelect": true for "select all that apply" style questions (even if only one
   option in this particular question happens to be correct); false otherwise.
 - Options can be 2 to 6 items - true/false questions have 2, "select all" questions can
   have up to 6.
+- If the source question is short-answer, fill-in-the-blank, or asks the student to
+  explain/describe something (i.e. not already multiple-choice or true/false), read the
+  correct answer from the key, then write 3 plausible but definitely-wrong options
+  alongside it to turn it into a normal 4-option multiple-choice question. Keep the
+  question stem's scientific content faithful to the original even if you have to
+  rephrase it slightly to read naturally as an MCQ stem. Set "synthesized": true for
+  these. Leave "synthesized": false for anything extracted verbatim, including
+  true/false.
+- Skip matching questions (draw a line connecting X to Y) and multi-blank
+  diagram-labeling questions (e.g. "(a-f) label the parts of this diagram") entirely -
+  don't try to force them into a single multiple-choice question.
 - Skip breadboard, hands-on, or physical-construction tasks entirely - they don't fit a
   written practice test.
-- If a question depends on a diagram or figure, and it can be adequately described in
-  words (the way some exams already write circuit questions - e.g. "a 12 V battery in
+- A diagram is never a reason to leave a question out. If it can be adequately described
+  in words (the way some exams already write circuit questions - e.g. "a 12 V battery in
   series with a 4 Ω resistor feeding a parallel combination of 6 Ω and 3 Ω"), fold that
   description into the question text and set "needsImage": false. If it can't be
   reasonably described in words (a Punnett square, a pedigree chart, an anatomical
-  diagram, a multi-loop circuit schematic), still extract the question stem, options,
-  and correct answer exactly as printed - you can see the diagram in the PDF even
-  though the reviewer can't yet - and set "needsImage": true. Never skip a question
-  just because it needs a diagram; the coach attaches one by hand afterward.
-- If a numbered question in this range doesn't exist in the PDF, just omit it.
+  diagram, a multi-loop circuit schematic), copy the question stem and option text
+  exactly as printed, read the correct answer from the key the same way, and set
+  "needsImage": true. Do not silently drop a question because you can't describe its
+  diagram - flag it instead.
 - The topic is a 2-4 word label.
-${stems.length ? `\nSkip any question that substantially duplicates one of these already in the bank, even if reworded:\n${stems.join("\n")}` : ""}`,
+- Stop at 10 questions, or fewer if the document has fewer left to give you.
+${stems.length ? `\nSkip any question that substantially duplicates one of these already in the bank, even if reworded - move on to different content instead:\n${stems.join("\n")}` : ""}`,
   });
 
   const raw = await gemini({
     systemInstruction:
-      "You extract questions verbatim from Science Olympiad exam PDFs for a review-before-use question bank. You never invent or alter question content, and you are precise about reading the correct answer from the key PDF.",
+      "You extract questions verbatim from Science Olympiad exam PDFs for a review-before-use question bank. You never invent or alter question content except for writing wrong multiple-choice options when a source question needs them, and you are precise about reading the correct answer from the key PDF.",
     schema: EXAM_QUESTION_SCHEMA,
     parts,
   });
 
-  const parsed = parseQuestionArray(raw).filter(validExamQuestion);
+  const parsedRaw = parseQuestionArray(raw);
+  const parsed = parsedRaw.filter(validExamQuestion);
+  console.log(`importExamBatch: Gemini returned ${parsedRaw.length} item(s), ${parsed.length} passed validation`);
+  if (parsedRaw.length === 0) {
+    console.log(`importExamBatch: raw response head: ${raw.slice(0, 500)}`);
+  }
+  for (const q of parsedRaw) {
+    const issues = examQuestionIssues(q);
+    if (issues.length) {
+      console.log(`importExamBatch: rejected originalNumber=${q?.originalNumber} issues=${issues.join(",")}`);
+    }
+  }
 
   for (const q of parsed) {
     const id = uid();
@@ -541,10 +613,12 @@ ${stems.length ? `\nSkip any question that substantially duplicates one of these
           answer: multiSelect ? q.answer : q.answer[0],
           multiSelect,
           needsImage: q.needsImage === true,
+          synthesized: q.synthesized === true,
           explanation: q.explanation,
           topic: q.topic || "",
           status: "pending",
           sourceLabel,
+          section: q.section || "",
           originalNumber: q.originalNumber,
           createdAt: new Date().toISOString(),
         },
@@ -569,7 +643,9 @@ actions.listQuestions = async ({ subjectId, status }) => {
       multiSelect: q.multiSelect === true,
       needsImage: q.needsImage === true,
       hasImage: q.hasImage === true,
+      synthesized: q.synthesized === true,
       sourceLabel: q.sourceLabel,
+      section: q.section || "",
       originalNumber: q.originalNumber,
     })),
   };

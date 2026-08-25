@@ -5,6 +5,9 @@ const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const BATCH = 5;
 const MIN_OPTIONS = 2;
 const MAX_OPTIONS = 6;
+// Import batches are driven by dedup, not a fixed question count, so this
+// caps Gemini spend if a batch never converges to "nothing new found".
+const MAX_IMPORT_BATCHES = 15;
 
 export default function Coach({ students }) {
   const [pin, setPin] = useState(() => localStorage.getItem("so.pin") || "");
@@ -165,7 +168,6 @@ function SubjectWorkspace({ subject, pin, students, onChanged, onScoresChanged }
   const [testFile, setTestFile] = useState(null);
   const [keyFile, setKeyFile] = useState(null);
   const [sourceLabel, setSourceLabel] = useState("");
-  const [totalQuestions, setTotalQuestions] = useState(50);
   const [reviewingImport, setReviewingImport] = useState(false);
   const [importProgress, setImportProgress] = useState(null);
 
@@ -245,20 +247,19 @@ function SubjectWorkspace({ subject, pin, students, onChanged, onScoresChanged }
     await onChanged();
   }
 
-  const importReady =
-    testFile && sourceLabel.trim() && totalQuestions > 0 && (importMode === "self" || keyFile);
+  const importReady = testFile && sourceLabel.trim() && (importMode === "self" || keyFile);
 
   async function runImport() {
     setReviewingImport(false);
     setErr("");
-    setImportProgress({ done: 0, total: totalQuestions });
+    setImportProgress({ batches: 0, added: 0 });
     try {
       const testData = await readFile(testFile);
       const keyData = importMode === "pair" ? await readFile(keyFile) : null;
-      let start = 1;
-      while (start <= totalQuestions) {
-        const end = Math.min(start + 9, totalQuestions);
-        await call(
+      let totalAdded = 0;
+      let consecutiveEmpty = 0;
+      for (let batch = 1; batch <= MAX_IMPORT_BATCHES; batch++) {
+        const r = await call(
           "importExamBatch",
           {
             subjectId: subject.id,
@@ -266,15 +267,23 @@ function SubjectWorkspace({ subject, pin, students, onChanged, onScoresChanged }
             sourceLabel: sourceLabel.trim(),
             testFile: testData,
             keyFile: keyData,
-            rangeStart: start,
-            rangeEnd: end,
           },
           pin,
           (attempt, of) => setRetryNote(`Gemini is busy - retrying (${attempt} of ${of})…`)
         );
         setRetryNote("");
-        setImportProgress({ done: end, total: totalQuestions });
-        start = end + 1;
+        totalAdded += r.added || 0;
+        setImportProgress({ batches: batch, added: totalAdded });
+        if ((r.added || 0) === 0) {
+          consecutiveEmpty++;
+          // Two zero-added calls in a row before stopping, not one - a
+          // single empty batch can mean "genuinely done" or "dedup being
+          // over-aggressive" (see CLAUDE.md Known issues), and one extra
+          // call is cheap insurance against stopping too early.
+          if (consecutiveEmpty >= 2) break;
+        } else {
+          consecutiveEmpty = 0;
+        }
       }
     } catch (e) {
       setErr(e.message);
@@ -388,17 +397,6 @@ function SubjectWorkspace({ subject, pin, students, onChanged, onScoresChanged }
             value={sourceLabel}
             onChange={(e) => setSourceLabel(e.target.value)}
           />
-          <div className="row">
-            <span style={{ fontSize: 14 }}>About how many questions?</span>
-            <input
-              type="number"
-              min="1"
-              max="120"
-              value={totalQuestions}
-              onChange={(e) => setTotalQuestions(Number(e.target.value))}
-              style={{ width: 80 }}
-            />
-          </div>
         </div>
         {!reviewingImport && !importProgress && (
           <button
@@ -433,7 +431,8 @@ function SubjectWorkspace({ subject, pin, students, onChanged, onScoresChanged }
         )}
         {importProgress && (
           <p className="progress-note" style={{ marginTop: 10 }}>
-            Imported through Q{importProgress.done} of ~{importProgress.total}…
+            Imported {importProgress.added} question{importProgress.added === 1 ? "" : "s"} so far
+            ({importProgress.batches} batch{importProgress.batches === 1 ? "" : "es"})…
             {retryNote ? ` ${retryNote}` : ""}
           </p>
         )}
@@ -653,9 +652,14 @@ function QuestionEditor({ q, subjectId, pin, onChanged }) {
   return (
     <div style={{ borderTop: "1px solid var(--grid)", paddingTop: 16, marginTop: 16 }}>
       <div className="spread">
-        <span className="tag">
-          {draft.sourceLabel ? `${draft.sourceLabel}, Q${draft.originalNumber}` : draft.topic || "untagged"}
-        </span>
+        <div className="row">
+          <span className="tag">
+            {draft.sourceLabel
+              ? `${draft.sourceLabel}${draft.section ? ` — ${draft.section}` : ""}, Q${draft.originalNumber}`
+              : draft.topic || "untagged"}
+          </span>
+          {draft.synthesized && <span className="tag">AI-written distractors — verify</span>}
+        </div>
         <button className="btn btn-quiet btn-sm" onClick={toggleMultiSelect}>
           {draft.multiSelect ? "Multi-select" : "Single-select"}
         </button>

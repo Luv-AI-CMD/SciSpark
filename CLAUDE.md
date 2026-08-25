@@ -45,6 +45,18 @@ side is gated by a passcode checked server-side.
   flips true only via `attachImage` and false via `removeImage`. Neither is in
   `updateQuestion`'s patchable field whitelist — they're only ever written by those two
   actions and by import, never by the free-text "Save edits" path.
+- **`section` and `synthesized` are optional fields, same absent-means-default
+  convention.** `section` (string, `""` default) is the named part of an exam a question
+  was printed under (e.g. "Nervous System") — exams commonly restart question numbering
+  per section, so two questions can share the same `originalNumber` while being totally
+  different content; `section` disambiguates them in the review-queue tag
+  (`sourceLabel — section, Q{originalNumber}`). Nothing in storage enforces numbering
+  uniqueness — purely a display fix. `synthesized` (boolean, `false` default) is true
+  only when the *source* question wasn't already multiple-choice (short answer,
+  fill-in-the-blank, "explain why") and Gemini wrote 3 wrong options to accompany the 1
+  correct answer read from the key, turning it into an ordinary MCQ — flagged in the
+  review queue since it's the one place import questions aren't purely verbatim; read
+  the AI-written distractors with extra scrutiny before approving.
 - **Gemini 3.x rejects `temperature`, `top_p`, `top_k`.** Don't add them.
 - Uploaded files are never stored — each is condensed to an outline, and generation draws
   on the accumulated outlines. This is deliberate: keeps the table small and lets the bank
@@ -99,6 +111,23 @@ below — don't build one generic "attach a photo" system and assume it fits eve
   event mostly doesn't need the image subsystem at all.
 - **Crime Busters** and **Food Science** are largely text and need few images.
 
+## Known issues
+
+- **Exam import's dedup instruction may still be over-aggressive on a mostly-duplicate
+  paper — partially mitigated, not eliminated.** Originally found by re-importing an
+  already-fully-imported paper and seeing a literal empty response from Gemini for every
+  batch; separately, a genuinely first-time import of a different paper also returned an
+  empty batch sandwiched between two batches with real content, which turned out to be a
+  *different* bug (see the numbering fix below) rather than dedup itself — so the
+  dedup-specific risk was never conclusively confirmed or ruled out on its own. Batching
+  is no longer range-based (see "Approved but unbuilt"), and the frontend now requires
+  **two consecutive** zero-added batches before stopping an import rather than one, which
+  halves the chance one bad batch truncates an import early — but doesn't fix the
+  underlying risk that Gemini might treat "mostly covered by the stems list" as "entirely
+  covered." If an import's final question count looks low relative to the paper's actual
+  length, check CloudWatch for `importExamBatch: Gemini returned N item(s)` — a 0 there
+  on a paper that shouldn't be a near-total duplicate is this issue resurfacing.
+
 ## Approved but unbuilt
 
 Sample exam PDFs (three Circuit Lab tournaments, some with separate answer keys) live in
@@ -130,6 +159,29 @@ for Anatomy):
 
 Nothing about this is Anatomy-specific: the coach can attach an image to any question —
 imported or generated — at any time, not only ones import flagged.
+
+**Import batching is dedup-driven, not numeric-range-based.** `importExamBatch` no
+longer takes `rangeStart`/`rangeEnd` — a real exam (`exams/Anatomy and Physiology
+B-TEST.pdf`) turned out to restart question numbering inside each named section, so "Q11"
+existed three times as three unrelated questions and a numeric range like "11-20" pulled
+mismatched content across sections into one batch, or matched nothing at all. Each call
+now asks for "up to 10 questions not already in these stems," reusing the existing dedup
+mechanism as free continuation state (anything written by an earlier call in the same
+run is already in the next call's stems). The frontend loops up to
+`MAX_IMPORT_BATCHES = 15` times, stopping after two consecutive zero-added calls — no
+more coach-entered "approximate total questions." The `section` field (see Pitfalls)
+disambiguates same-numbered questions from different sections in the review queue.
+
+**Short-answer/fill-in-the-blank/"explain why" questions are imported as synthesized
+MCQ, not dropped.** When the source isn't already multiple-choice, Gemini reads the
+correct answer from the key and writes 3 plausible wrong options to make an ordinary
+4-option question, flagged `synthesized: true` (see Pitfalls) for extra coach scrutiny.
+This was chosen over building a separate free-response question type with self-grading —
+keeps every question gradable the exact same server-side way, no changes to `getTest`/
+`submitTest`/`correctTexts`/`isCorrect`/the test-taking UI at all. Multi-pair matching
+("draw a line connecting X to Y") and multi-blank diagram-labeling ("(a-f) label the
+parts of this diagram") remain unsupported and are silently skipped — a single MCQ item
+can't represent either shape, and this needs its own future design if ever tackled.
 
 Skip breadboard/hands-on tasks entirely (already enforced in the import prompt).
 Deduplicate on import — the three sample Circuit Lab exams overlap heavily on GFCI, fuses
