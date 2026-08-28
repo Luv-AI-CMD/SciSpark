@@ -7,8 +7,10 @@ const TEST_LENGTH = 30;
 function formatAnswer(x) {
   if (Array.isArray(x)) return x.join(", ");
   if (x && typeof x === "object") {
+    // Short keys are diagram letters (uppercase for a tag look); longer
+    // keys are matching-exercise terms, which read better left as-is.
     return Object.entries(x)
-      .map(([k, v]) => `${k.toUpperCase()}: ${v}`)
+      .map(([k, v]) => `${k.length <= 2 ? k.toUpperCase() : k}: ${v}`)
       .join(", ");
   }
   return x ?? "";
@@ -222,7 +224,7 @@ export default function Test({ student, subject, onDone }) {
                 ) : (
                   <p className="progress-note">Loading image…</p>
                 ))}
-              {r.kind === "label" && (
+              {(r.kind === "label" || r.kind === "match") && (
                 <p className="progress-note">
                   {r.rightCount} of {r.partCount} parts correct
                 </p>
@@ -300,10 +302,10 @@ export default function Test({ student, subject, onDone }) {
           <p className="progress-note">Loading image…</p>
         ))}
 
-      {q.kind === "label"
+      {q.kind === "label" || q.kind === "match"
         ? q.letters.map((letter) => (
             <div key={letter} className="row" style={{ marginBottom: 8 }}>
-              <span className="option-tag">{letter.toUpperCase()}</span>
+              {q.kind === "match" ? <span>{letter}</span> : <span className="option-tag">{letter.toUpperCase()}</span>}
               <select
                 value={(answers[q.id] && answers[q.id][letter]) || ""}
                 onChange={(e) => pickLabel(q, letter, e.target.value)}

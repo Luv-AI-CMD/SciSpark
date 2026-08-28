@@ -147,9 +147,10 @@ const EXAM_QUESTION_SCHEMA = {
       // (e.g. three unrelated questions all printed as "Q11"), so the raw
       // number alone isn't a reliable identifier - the section disambiguates.
       section: { type: "STRING" },
-      // "mcq" (ordinary or true/false, including synthesized) or "label"
-      // (multi-blank diagram labeling - see "parts" below). A "label" item
-      // leaves options/answer/multiSelect unset; an "mcq" item leaves parts
+      // "mcq" (ordinary or true/false, including synthesized), "label"
+      // (multi-blank diagram labeling), or "match" (a term/definition
+      // matching exercise) - see "parts" below for the latter two. Both
+      // leave options/answer/multiSelect unset; an "mcq" item leaves parts
       // unset - real validation of which fields are required lives in
       // validExamQuestion, not this schema, so Gemini is never forced to
       // fill in a field that doesn't apply to the kind it picked.
@@ -165,8 +166,11 @@ const EXAM_QUESTION_SCHEMA = {
       // (short answer, fill-in-the-blank, "explain why") and Gemini wrote
       // 3 wrong options to accompany the 1 correct answer from the key.
       synthesized: { type: "BOOLEAN" },
-      // Only for "label" items: one entry per lettered blank on the
-      // diagram, e.g. {letter: "a", answer: "Axon"}.
+      // "label": one entry per lettered blank on a diagram, e.g. {letter:
+      // "a", answer: "Axon"}. "match": one entry per left-column term,
+      // e.g. {letter: "Nosocomial Disease", answer: "A disease acquired
+      // in a healthcare facility"} - same shape, "letter" just holds the
+      // printed term instead of a diagram letter.
       parts: {
         type: "ARRAY",
         items: {
@@ -224,11 +228,11 @@ function validExamQuestion(q) {
   ) {
     return false;
   }
-  if (q.kind === "label") {
+  if (q.kind === "label" || q.kind === "match") {
     return (
       Array.isArray(q.parts) &&
       q.parts.length >= 2 &&
-      q.parts.length <= 10 &&
+      q.parts.length <= 15 &&
       q.parts.every(
         (p) => p && typeof p.letter === "string" && p.letter.trim() && typeof p.answer === "string" && p.answer.trim()
       )
@@ -253,11 +257,11 @@ function examQuestionIssues(q) {
   if (!Number.isInteger(q.originalNumber)) issues.push("originalNumber");
   if (typeof q.question !== "string" || q.question.length <= 3) issues.push("question");
   if (typeof q.explanation !== "string") issues.push("explanation");
-  if (q.kind === "label") {
+  if (q.kind === "label" || q.kind === "match") {
     if (
       !Array.isArray(q.parts) ||
       q.parts.length < 2 ||
-      q.parts.length > 10 ||
+      q.parts.length > 15 ||
       !q.parts.every(
         (p) => p && typeof p.letter === "string" && p.letter.trim() && typeof p.answer === "string" && p.answer.trim()
       )
@@ -372,10 +376,10 @@ actions.getTest = async ({ subjectId, length = 30 }) => {
   const picked = shuffle(approved).slice(0, Math.min(length, approved.length));
   // Answers and explanations are withheld until the test is submitted.
   const questions = picked.map((q) =>
-    q.kind === "label"
+    q.kind === "label" || q.kind === "match"
       ? {
           id: q.id,
-          kind: "label",
+          kind: q.kind,
           question: q.question,
           topic: q.topic || "",
           hasImage: q.hasImage === true,
@@ -410,9 +414,10 @@ function isCorrect(q, chosen) {
   return chosen === correct[0];
 }
 
-// Partial credit, one labeled blank at a time - a near-miss on an 8-part
-// diagram shouldn't score the same as a total miss the way all-or-nothing
-// multi-select does.
+// Partial credit, one part at a time - shared by "label" (diagram blanks)
+// and "match" (term/definition pairs), which store answers identically.
+// A near-miss on an 8-part question shouldn't score the same as a total
+// miss the way all-or-nothing multi-select does.
 function labelResult(q, chosen) {
   const chosenMap = chosen && typeof chosen === "object" ? chosen : {};
   const rightCount = q.parts.filter((p) => chosenMap[p.letter] === p.answer).length;
@@ -434,12 +439,12 @@ actions.submitTest = async ({ student, subjectId, responses }) => {
   const results = responses.map((r) => {
     const q = byId[r.id];
     if (!q) return null;
-    if (q.kind === "label") {
+    if (q.kind === "label" || q.kind === "match") {
       return {
         id: q.id,
         question: q.question,
         topic: q.topic || "",
-        kind: "label",
+        kind: q.kind,
         explanation: q.explanation,
         hasImage: q.hasImage === true,
         scenarioId: q.scenarioId,
@@ -670,6 +675,16 @@ multiple-choice or true/false - exact wording, exact option text. Do not rephras
 simplify, or renumber those.
 
 Rules:
+- Some practice papers cover Division B and Division C together (a common combined
+  format), with no explicit per-question labeling. Division B is grades 6-9; Division C
+  is grades 9-12 and covers the same event names in more depth. Include a question if
+  it's Division B level OR overlaps both divisions - when in doubt, keep it. Skip a
+  question only if it's clearly Division-C-specific: it requires math beyond basic
+  algebra/ratios (calculus, logarithms, trigonometric identities, regression/ANOVA-level
+  statistics), or assumes coursework a middle schooler wouldn't have (e.g. organic
+  chemistry mechanisms, AC circuit theory/impedance, advanced pharmacokinetics). Being
+  the hardest question on the page is not by itself a reason to skip it - only skip
+  genuinely Division-C-only content, silently, the same way hands-on tasks are skipped.
 - "originalNumber" is the question's number as printed in the exam.
 - "section" is the named section/part this question is printed under (e.g. "Nervous
   System"). Empty string "" if the exam has no named sections. Question numbering
@@ -709,17 +724,25 @@ Rules:
   can be recognized as belonging together. Leave both empty for questions with no shared
   context.
 - "kind" is "mcq" for an ordinary or true/false multiple-choice question (including a
-  synthesized one), or "label" for a multi-blank diagram-labeling question (e.g. "(a-f)
-  label the parts of this diagram"). For "label" questions, read each letter's correct
-  term from the key or diagram legend and list them in "parts" as {letter, answer} pairs,
-  one per blank - leave "options", "answer", and "multiSelect" unset for these, and don't
-  try to force the blanks into a single multiple-choice question. If a labeling question
-  also has its own separate single-answer sub-question riding along (e.g. "(a-f) label
-  this diagram... g. what type of structure is labelled 'B'?"), extract that sub-question
-  as its own separate "mcq" item in addition to the "label" item for the blanks - both
-  refer to the same diagram, so both need "needsImage": true.
-- Skip matching questions (draw a line connecting one column to another) entirely - a
-  "label" item can't represent that shape either.
+  synthesized one), "label" for a multi-blank diagram-labeling question (e.g. "(a-f)
+  label the parts of this diagram"), or "match" for a matching exercise (e.g. "write the
+  corresponding letter of the term in the blank" with a term list and a separate
+  definition list). For "label" questions, read each letter's correct term from the key
+  or diagram legend and list them in "parts" as {letter, answer} pairs, one per blank -
+  leave "options", "answer", and "multiSelect" unset for these, and don't try to force
+  the blanks into a single multiple-choice question. If a labeling question also has its
+  own separate single-answer sub-question riding along (e.g. "(a-f) label this diagram...
+  g. what type of structure is labelled 'B'?"), extract that sub-question as its own
+  separate "mcq" item in addition to the "label" item for the blanks - both refer to the
+  same diagram, so both need "needsImage": true.
+- For "match" questions, treat the whole matching set (all the terms plus their
+  definitions/answers) as ONE question item, not one item per term. Set "question" to a
+  short instruction like "Match each term to its definition." List every term with its
+  correct match in "parts" as {letter, answer} pairs - "letter" holds the printed term
+  itself (not a diagram letter) and "answer" holds the matching definition/value, read
+  from whatever answer key or lettered reference list accompanies the exercise. Leave
+  "options", "answer" (top-level), "multiSelect", and "needsImage" unset/false for these -
+  a matching exercise is text-only, never a diagram.
 - Skip breadboard, hands-on, or physical-construction tasks entirely, and skip any
   question that asks the student to draw, sketch, or plot something (e.g. "draw the
   epicurve on your answer sheet") - none of these fit a written, automatically-graded
@@ -770,7 +793,8 @@ ${stems.length ? `\nSkip any question that substantially duplicates one of these
 
   for (const q of parsed) {
     const id = uid();
-    const kind = q.kind === "label" ? "label" : "mcq";
+    const kind = q.kind === "label" ? "label" : q.kind === "match" ? "match" : "mcq";
+    const isPartsBased = kind === "label" || kind === "match";
     const item = {
       pk: `SUBJECT#${subjectId}`,
       sk: `Q#${id}`,
@@ -778,9 +802,10 @@ ${stems.length ? `\nSkip any question that substantially duplicates one of these
       kind,
       question: q.question,
       // A labeling question is definitionally about the diagram - forced
-      // true here regardless of what Gemini reported.
-      needsImage: kind === "label" ? true : q.needsImage === true,
-      synthesized: kind === "label" ? false : q.synthesized === true,
+      // true here regardless of what Gemini reported. A matching exercise
+      // is text-only and never needs one.
+      needsImage: kind === "label" ? true : kind === "match" ? false : q.needsImage === true,
+      synthesized: isPartsBased ? false : q.synthesized === true,
       explanation: q.explanation,
       topic: q.topic || "",
       status: "pending",
@@ -789,7 +814,7 @@ ${stems.length ? `\nSkip any question that substantially duplicates one of these
       originalNumber: q.originalNumber,
       createdAt: new Date().toISOString(),
     };
-    if (kind === "label") {
+    if (isPartsBased) {
       item.parts = q.parts.map((p) => ({ letter: p.letter, answer: p.answer }));
     } else {
       const multiSelect = q.multiSelect === true;
@@ -849,14 +874,15 @@ actions.updateQuestion = async ({ subjectId, questionId, patch }) => {
     if (item.needsImage === true && item.hasImage !== true) {
       return { error: "Attach an image before approving this question." };
     }
-    if ((item.kind || "mcq") === "label") {
+    const kind = item.kind || "mcq";
+    if (kind === "label" || kind === "match") {
       const parts = patch.parts !== undefined ? patch.parts : item.parts;
       const partsOk =
         Array.isArray(parts) &&
         parts.length >= 2 &&
         parts.every((p) => p && String(p.letter || "").trim() && String(p.answer || "").trim());
       if (!partsOk) {
-        return { error: "Every labeled part needs a letter and a correct term before this can be approved." };
+        return { error: "Every part needs both a prompt and a correct answer before this can be approved." };
       }
     }
   }

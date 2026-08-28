@@ -6,7 +6,7 @@ const BATCH = 5;
 const MIN_OPTIONS = 2;
 const MAX_OPTIONS = 6;
 const MIN_PARTS = 2;
-const MAX_PARTS = 10;
+const MAX_PARTS = 15;
 // Import batches are driven by dedup, not a fixed question count, so this
 // caps Gemini spend if a batch never converges to "nothing new found".
 const MAX_IMPORT_BATCHES = 15;
@@ -535,9 +535,9 @@ function SubjectWorkspace({ subject, pin, students, onChanged, onScoresChanged }
 /* ---------------- review one question ---------------- */
 
 function QuestionEditor({ q, subjectId, pin, onChanged }) {
-  const isLabel = q.kind === "label";
+  const isPartsBased = q.kind === "label" || q.kind === "match";
   const [draft, setDraft] = useState(() =>
-    isLabel
+    isPartsBased
       ? { ...q }
       : {
           ...q,
@@ -666,7 +666,7 @@ function QuestionEditor({ q, subjectId, pin, onChanged }) {
   }
 
   const hasAnswer = draft.multiSelect ? draft.answer.length > 0 : true;
-  const partsOk = !isLabel || draft.parts.every((p) => p.letter.trim() && p.answer.trim());
+  const partsOk = !isPartsBased || draft.parts.every((p) => p.letter.trim() && p.answer.trim());
   const imageOk = !needsImage || hasImage;
   const primaryStatus = q.status === "approved" ? "pending" : "approved";
   const primaryLabel = q.status === "approved" ? "Unapprove" : "Approve";
@@ -678,7 +678,7 @@ function QuestionEditor({ q, subjectId, pin, onChanged }) {
       {
         subjectId,
         questionId: q.id,
-        patch: isLabel
+        patch: isPartsBased
           ? {
               question: draft.question,
               explanation: draft.explanation,
@@ -718,7 +718,7 @@ function QuestionEditor({ q, subjectId, pin, onChanged }) {
           </span>
           {draft.synthesized && <span className="tag">AI-written distractors — verify</span>}
         </div>
-        {!isLabel && (
+        {!isPartsBased && (
           <button className="btn btn-quiet btn-sm" onClick={toggleMultiSelect}>
             {draft.multiSelect ? "Multi-select" : "Single-select"}
           </button>
@@ -773,7 +773,7 @@ function QuestionEditor({ q, subjectId, pin, onChanged }) {
         </div>
       )}
       <textarea rows="2" value={draft.question} onChange={(e) => patch({ question: e.target.value })} style={{ marginTop: 8 }} />
-      {isLabel ? (
+      {isPartsBased ? (
         <div className="stack" style={{ marginTop: 8 }}>
           {draft.parts.map((p, i) => (
             <div key={i} className="row">
@@ -781,13 +781,14 @@ function QuestionEditor({ q, subjectId, pin, onChanged }) {
                 type="text"
                 value={p.letter}
                 onChange={(e) => setPart(i, "letter", e.target.value)}
-                style={{ width: 50 }}
+                placeholder={q.kind === "match" ? "Term" : undefined}
+                style={q.kind === "match" ? { flex: 1, minWidth: 160 } : { width: 50 }}
               />
               <input
                 type="text"
                 value={p.answer}
                 onChange={(e) => setPart(i, "answer", e.target.value)}
-                placeholder="Correct term for this label"
+                placeholder={q.kind === "match" ? "Correct match for this term" : "Correct term for this label"}
                 style={{ flex: 1, minWidth: 200 }}
               />
               <button
@@ -854,14 +855,14 @@ function QuestionEditor({ q, subjectId, pin, onChanged }) {
         onChange={(e) => patch({ explanation: e.target.value })}
         style={{ marginTop: 8 }}
       />
-      {!isLabel && !hasAnswer && (
+      {!isPartsBased && !hasAnswer && (
         <p className="error" style={{ marginTop: 8 }}>
           Mark at least one correct answer.
         </p>
       )}
-      {isLabel && !partsOk && (
+      {isPartsBased && !partsOk && (
         <p className="error" style={{ marginTop: 8 }}>
-          Every part needs a letter and a correct term.
+          {q.kind === "match" ? "Every term needs a correct match." : "Every part needs a letter and a correct term."}
         </p>
       )}
       <div className="row" style={{ marginTop: 8 }}>

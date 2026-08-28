@@ -77,7 +77,15 @@ side is gated by a passcode checked server-side.
   + a shuffled `bank` of the correct terms, no distractors — same "compare by text against
   the server's own data" grading primitive as everything else); free-text label answers
   were deliberately avoided for the same reason free-response grading was ruled out for
-  synthesized MCQ.
+  synthesized MCQ. `"match"` (a term/definition matching exercise) reuses this exact same
+  mechanism — same `parts: [{letter, answer}]` shape (`letter` holds the printed term
+  instead of a diagram letter), same partial-credit dropdown-per-row grading via the
+  shared `labelResult` helper — the only differences are `needsImage` is never forced true
+  (matching exercises are text-only) and the frontend renders the term as plain text
+  instead of an uppercase letter tag (`Test.jsx`, `q.kind === "match"` check). Anywhere in
+  the code that branches on `kind === "label"` for storage/grading/validation purposes
+  should also include `"match"` — search for `"label"` before assuming a check is
+  complete for both.
 - **`correct` on an `ATTEMPT#` row can be fractional, not always an integer.** Labeling
   questions' partial credit means `submitTest` sums fractional per-question scores, then
   rounds to 1 decimal once before writing the row. Every reader (`ScorePlot.jsx`,
@@ -253,10 +261,10 @@ turned out to be exactly this format) to be worth its own data shape rather than
 skipped. When a labeling question has a riding-along single-answer sub-question (e.g.
 "(a-f) label this diagram... g. what type of structure is labelled 'B'?"), import
 extracts that sub-question as a separate ordinary `"mcq"` item alongside the `"label"`
-item for the blanks — both need their own image attached. Multi-pair matching ("draw a
-line connecting X to Y") remains unsupported and is silently skipped — a lettered-diagram
-shape can't represent two independent lists either, and this still needs its own future
-design if ever tackled.
+item for the blanks — both need their own image attached. **Multi-pair matching
+exercises are now built too, as `kind: "match"`** (see Pitfalls) — the whole matching set
+(all terms + definitions) becomes one question item, reusing the labeling mechanism's
+`parts` storage and partial-credit grading verbatim, just without a forced image.
 
 **Case-study questions (a shared scenario/passage feeding many sub-questions, common in
 Disease Detectives) are built via the `scenarioId`/`SCENARIO#` mechanism** (see Pitfalls)
@@ -270,3 +278,15 @@ Deduplicate on import — the three sample Circuit Lab exams overlap heavily on 
 vs. breakers, three-way switches, transformer ratios, and KCL-as-charge-conservation;
 `importExamBatch` passes existing question stems to Gemini and asks it to skip repeats,
 same pattern `generateBatch` already uses.
+
+**Division B/C screening is a fuzzy, prompt-only judgment call — there's no explicit
+per-question tagging to rely on.** Some practice papers found online cover Division B and
+C together in one document. The import prompt asks Gemini to keep anything Division-B-
+level or overlapping both divisions (erring toward keeping when unsure), and silently
+skip only content that's clearly Division-C-specific (calculus/logarithms/advanced
+statistics, or coursework a middle schooler wouldn't have — AC circuit theory, organic
+chemistry mechanisms, etc.), the same silent-skip posture as hands-on tasks. This is
+inherently less precise than the other skip rules (hands-on tasks, drawing tasks), which
+are structurally obvious rather than a subject-matter judgment — if a coach ever
+notices a Division-C question slipped through (or a legitimate B question got skipped),
+that's this heuristic being imperfect, not a bug to chase down in code.
