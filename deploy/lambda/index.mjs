@@ -724,20 +724,19 @@ Rules:
   question that asks the student to draw, sketch, or plot something (e.g. "draw the
   epicurve on your answer sheet") - none of these fit a written, automatically-graded
   practice test.
-- A diagram is never a reason to leave a question out. If it can be adequately described
-  in words (the way some exams already write circuit questions - e.g. "a 12 V battery in
-  series with a 4 Ω resistor feeding a parallel combination of 6 Ω and 3 Ω"), fold that
-  description into the question text and set "needsImage": false. If it can't be
-  reasonably described in words (a Punnett square, a pedigree chart, an anatomical
-  diagram, a multi-loop circuit schematic), copy the question stem and option text
-  exactly as printed, read the correct answer from the key the same way, and set
-  "needsImage": true. Do not silently drop a question because you can't describe its
+- A diagram is never a reason to leave a question out. Whenever a question depends on a
+  diagram or figure of any kind - a circuit schematic, a Punnett square, a pedigree
+  chart, an anatomical diagram, anything - copy the question stem and option text exactly
+  as printed, read the correct answer from the key the same way, and always set
+  "needsImage": true, even if the diagram looks simple enough to describe in words.
+  Precisely describing which component connects to which node is exactly the kind of
+  detail that's easy to get subtly wrong in prose, and the coach would rather attach the
+  real image than trust a paraphrase. Do not silently drop a question because of its
   diagram - flag it instead.${
     usingText
       ? ` You cannot see any diagrams or figures in this extracted text - if a question
-  references one ("see the diagram below", a lettered labeling question, etc.), you have
-  no way to judge whether it's describable in words, so set "needsImage": true rather
-  than guessing at a word description you can't verify.`
+  references one ("see the diagram below", a lettered labeling question, etc.), set
+  "needsImage": true for the same reason.`
       : ""
   }
 - The topic is a 2-4 word label.

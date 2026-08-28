@@ -203,14 +203,15 @@ identically across every event**, replacing the event-specific split this sectio
 to speculate about (generated diagrams for Heredity/Disease Detectives vs. real photos
 for Anatomy):
 
-- Circuit diagrams that can be reasonably described in words still get folded straight
-  into the question text at import time (`needsImage: false`) — this stays
-  Circuit-Lab-specific, not a general figure-recovery strategy, and recovers most
-  figure-dependent Circuit Lab items without needing a stored image at all.
-- Anything that can't be word-described (a Punnett square, a pedigree chart, an
-  anatomical diagram, a multi-loop circuit schematic) is still extracted verbatim at
-  import time — question, options, and correct answer — but flagged `needsImage: true`
-  instead of being silently dropped. The coach then manually attaches an image to that
+- **Any diagram-dependent question always gets `needsImage: true` — there is no
+  word-description carve-out anymore.** Circuit schematics used to be folded straight
+  into the question text when judged "simple enough to describe" (`needsImage: false`),
+  but this was removed after a real import: a two-stage resistor ladder network with two
+  tap points got word-described in a way that was technically parseable but risked
+  misstating which component connected to which node — exactly the kind of subtle error
+  prose is bad at catching and a real image eliminates outright. Every event now behaves
+  identically: extract the question verbatim — question, options, correct answer — and
+  flag `needsImage: true`, instead of being silently dropped. The coach then manually attaches an image to that
   question in the review queue (a cropped screenshot of the source PDF, or a real photo
   for Anatomy) via `attachImage`/`removeImage`/`getImage` in the Lambda. A question
   flagged `needsImage` can't be approved until an image is attached — guarded both in the
