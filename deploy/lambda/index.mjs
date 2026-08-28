@@ -178,6 +178,12 @@ const EXAM_QUESTION_SCHEMA = {
       },
       explanation: { type: "STRING" },
       topic: { type: "STRING" },
+      // Both empty/absent means this question has no shared context.
+      // Repeated verbatim on every sibling question that shares one - see
+      // resolveScenario, which dedups by exact title server-side rather
+      // than asking Gemini to track a scenario across separate batch calls.
+      scenarioTitle: { type: "STRING" },
+      scenarioText: { type: "STRING" },
     },
     required: [
       "originalNumber",
@@ -200,6 +206,8 @@ const EXAM_QUESTION_SCHEMA = {
       "needsImage",
       "synthesized",
       "parts",
+      "scenarioTitle",
+      "scenarioText",
       "explanation",
       "topic",
     ],
@@ -301,6 +309,26 @@ async function queryAll(pk, skPrefix) {
 
 const subjectQuestions = (subjectId) => queryAll(`SUBJECT#${subjectId}`, "Q#");
 const subjectSources = (subjectId) => queryAll(`SUBJECT#${subjectId}`, "SRC#");
+const subjectScenarios = (subjectId) => queryAll(`SUBJECT#${subjectId}`, "SCENARIO#");
+
+// Dedups a scenario by exact title match rather than asking Gemini to
+// track an id across separate batch calls - a scenario's sub-questions
+// commonly span more than one 10-question batch, and each batch only
+// knows what it just extracted from the source document, not what an
+// earlier call already wrote.
+async function resolveScenario(subjectId, title, text, sourceLabel, section) {
+  const existing = await subjectScenarios(subjectId);
+  const match = existing.find((s) => s.title === title);
+  if (match) return match.id;
+  const id = uid();
+  await ddb.send(
+    new PutCommand({
+      TableName: TABLE,
+      Item: { pk: `SUBJECT#${subjectId}`, sk: `SCENARIO#${id}`, id, title, text, sourceLabel, section },
+    })
+  );
+  return id;
+}
 
 /* ---------- Actions ---------- */
 
@@ -351,6 +379,7 @@ actions.getTest = async ({ subjectId, length = 30 }) => {
           question: q.question,
           topic: q.topic || "",
           hasImage: q.hasImage === true,
+          scenarioId: q.scenarioId,
           letters: q.parts.map((p) => p.letter),
           bank: shuffle(q.parts.map((p) => p.answer)),
         }
@@ -361,6 +390,7 @@ actions.getTest = async ({ subjectId, length = 30 }) => {
           options: shuffle(q.options),
           multiSelect: q.multiSelect === true,
           hasImage: q.hasImage === true,
+          scenarioId: q.scenarioId,
         }
   );
   return { questions, bankSize: approved.length };
@@ -412,6 +442,7 @@ actions.submitTest = async ({ student, subjectId, responses }) => {
         kind: "label",
         explanation: q.explanation,
         hasImage: q.hasImage === true,
+        scenarioId: q.scenarioId,
         ...labelResult(q, r.chosen),
       };
     }
@@ -427,6 +458,7 @@ actions.submitTest = async ({ student, subjectId, responses }) => {
       score: correctlyAnswered ? 1 : 0,
       explanation: q.explanation,
       hasImage: q.hasImage === true,
+      scenarioId: q.scenarioId,
     };
   }).filter(Boolean);
 
@@ -613,15 +645,24 @@ ${stems.length ? `\nDo not repeat these existing questions:\n${stems.join("\n")}
 // batching-for-resilience reason as generateBatch: a slow or truncated
 // response only loses one batch, not the whole import.
 actions.importExamBatch = async ({ subjectId, subjectName, sourceLabel, testFile, keyFile }) => {
-  const parts = [{ inlineData: { mimeType: "application/pdf", data: testFile.data } }];
-  if (keyFile) parts.push({ inlineData: { mimeType: "application/pdf", data: keyFile.data } });
+  // "text" comes from the coach's cheaper client-side extraction path
+  // (pdfjs-dist in the browser) instead of the full PDF as vision input -
+  // far fewer tokens, but Gemini can no longer see color/bold-only answer
+  // markings or any diagram at all.
+  const partFor = (file) =>
+    file.kind === "text"
+      ? { text: `--- ${file.name} (extracted text) ---\n${file.data}` }
+      : { inlineData: { mimeType: "application/pdf", data: file.data } };
+  const parts = [partFor(testFile)];
+  if (keyFile) parts.push(partFor(keyFile));
+  const usingText = testFile.kind === "text" || keyFile?.kind === "text";
 
   const existing = await subjectQuestions(subjectId);
   const stems = existing.slice(-100).map((q) => q.question.slice(0, 70));
 
   parts.push({
-    text: `The first PDF is a Science Olympiad Division B "${subjectName}" exam${
-      keyFile ? "; the second PDF is its answer key" : " with its answer key included"
+    text: `The first ${usingText ? "document" : "PDF"} is a Science Olympiad Division B "${subjectName}" exam${
+      keyFile ? `; the second ${usingText ? "document" : "PDF"} is its answer key` : " with its answer key included"
     }.
 
 Extract up to 10 questions from the test, VERBATIM where the source is already
@@ -635,20 +676,38 @@ Rules:
   commonly restarts at 1 in each section - always report the section so same-numbered
   questions from different sections aren't confused with each other.
 - "answer" is the zero-based index/indices of the correct option(s), read from the
-  answer key, including any visual marking (color, bold, circling) - you can see the PDF
-  directly, so use that rather than guessing from the question text alone. Set
-  "multiSelect": true for "select all that apply" style questions (even if only one
-  option in this particular question happens to be correct); false otherwise.
+  answer key${
+    usingText
+      ? `. Note: this is plain extracted text, not the original PDF - a color- or
+  bold-only marking with no textual indicator (like an explicit answer letter or
+  "Answer: X" line) won't survive extraction. Make your best-supported reading from
+  what text is present; the coach reviews every answer before it's used`
+      : `, including any visual marking (color, bold, circling) - you can see the PDF
+  directly, so use that rather than guessing from the question text alone`
+  }. Set "multiSelect": true for "select all that apply" style questions (even if only
+  one option in this particular question happens to be correct); false otherwise.
 - Options can be 2 to 6 items - true/false questions have 2, "select all" questions can
   have up to 6.
-- If the source question is short-answer, fill-in-the-blank, or asks the student to
-  explain/describe something (i.e. not already multiple-choice or true/false), read the
-  correct answer from the key, then write 3 plausible but definitely-wrong options
-  alongside it to turn it into a normal 4-option multiple-choice question. Keep the
-  question stem's scientific content faithful to the original even if you have to
-  rephrase it slightly to read naturally as an MCQ stem. Set "synthesized": true for
+- If the source question is short-answer, fill-in-the-blank, a calculation, or asks the
+  student to explain/describe something (i.e. not already multiple-choice or true/false),
+  read the correct answer from the key if one exists. If there is no key at all, compute
+  the correct answer yourself from the data given in the question (or its scenario, if
+  it has one) and show the key steps in "explanation" so the coach can verify the
+  arithmetic before approving - this is inherently higher-risk than reading a stated
+  answer, so be precise. Either way, write 3 plausible but definitely-wrong options
+  alongside the correct one to turn it into a normal 4-option multiple-choice question.
+  Keep the question stem's scientific content faithful to the original even if you have
+  to rephrase it slightly to read naturally as an MCQ stem. Set "synthesized": true for
   these. Leave "synthesized": false for anything extracted verbatim, including
   true/false.
+- If several consecutive questions share an introductory scenario, passage, or table
+  (often under a heading like "Scenario: ..."), set "scenarioTitle" to that heading (or a
+  short descriptive title if there's no heading) and "scenarioText" to the full shared
+  passage, reproduced as readable plain text - include any table as a simple aligned list
+  of rows, not literal PDF layout. Repeat the exact same "scenarioTitle" and
+  "scenarioText" on every question in this batch that depends on it, verbatim, so they
+  can be recognized as belonging together. Leave both empty for questions with no shared
+  context.
 - "kind" is "mcq" for an ordinary or true/false multiple-choice question (including a
   synthesized one), or "label" for a multi-blank diagram-labeling question (e.g. "(a-f)
   label the parts of this diagram"). For "label" questions, read each letter's correct
@@ -661,8 +720,10 @@ Rules:
   refer to the same diagram, so both need "needsImage": true.
 - Skip matching questions (draw a line connecting one column to another) entirely - a
   "label" item can't represent that shape either.
-- Skip breadboard, hands-on, or physical-construction tasks entirely - they don't fit a
-  written practice test.
+- Skip breadboard, hands-on, or physical-construction tasks entirely, and skip any
+  question that asks the student to draw, sketch, or plot something (e.g. "draw the
+  epicurve on your answer sheet") - none of these fit a written, automatically-graded
+  practice test.
 - A diagram is never a reason to leave a question out. If it can be adequately described
   in words (the way some exams already write circuit questions - e.g. "a 12 V battery in
   series with a 4 Ω resistor feeding a parallel combination of 6 Ω and 3 Ω"), fold that
@@ -671,7 +732,14 @@ Rules:
   diagram, a multi-loop circuit schematic), copy the question stem and option text
   exactly as printed, read the correct answer from the key the same way, and set
   "needsImage": true. Do not silently drop a question because you can't describe its
-  diagram - flag it instead.
+  diagram - flag it instead.${
+    usingText
+      ? ` You cannot see any diagrams or figures in this extracted text - if a question
+  references one ("see the diagram below", a lettered labeling question, etc.), you have
+  no way to judge whether it's describable in words, so set "needsImage": true rather
+  than guessing at a word description you can't verify.`
+      : ""
+  }
 - The topic is a 2-4 word label.
 - Stop at 10 questions, or fewer if the document has fewer left to give you.
 ${stems.length ? `\nSkip any question that substantially duplicates one of these already in the bank, even if reworded - move on to different content instead:\n${stems.join("\n")}` : ""}`,
@@ -679,7 +747,7 @@ ${stems.length ? `\nSkip any question that substantially duplicates one of these
 
   const raw = await gemini({
     systemInstruction:
-      "You extract questions verbatim from Science Olympiad exam PDFs for a review-before-use question bank. You never invent or alter question content except for writing wrong multiple-choice options when a source question needs them, and you are precise about reading the correct answer from the key PDF.",
+      "You extract questions verbatim from Science Olympiad exam documents for a review-before-use question bank. You never invent or alter question content except for writing wrong multiple-choice options when a source question needs them, and you are precise about reading the correct answer from the key.",
     schema: EXAM_QUESTION_SCHEMA,
     parts,
   });
@@ -696,6 +764,10 @@ ${stems.length ? `\nSkip any question that substantially duplicates one of these
       console.log(`importExamBatch: rejected originalNumber=${q?.originalNumber} issues=${issues.join(",")}`);
     }
   }
+
+  // Cached within this batch so N sibling questions sharing one scenario
+  // title only trigger one lookup/create, not N.
+  const scenarioIdsByTitle = new Map();
 
   for (const q of parsed) {
     const id = uid();
@@ -726,6 +798,15 @@ ${stems.length ? `\nSkip any question that substantially duplicates one of these
       item.answer = multiSelect ? q.answer : q.answer[0];
       item.multiSelect = multiSelect;
     }
+    if (q.scenarioTitle) {
+      if (!scenarioIdsByTitle.has(q.scenarioTitle)) {
+        scenarioIdsByTitle.set(
+          q.scenarioTitle,
+          await resolveScenario(subjectId, q.scenarioTitle, q.scenarioText || "", sourceLabel, q.section || "")
+        );
+      }
+      item.scenarioId = scenarioIdsByTitle.get(q.scenarioTitle);
+    }
     await ddb.send(new PutCommand({ TableName: TABLE, Item: item }));
   }
   return { added: parsed.length };
@@ -752,6 +833,7 @@ actions.listQuestions = async ({ subjectId, status }) => {
       sourceLabel: q.sourceLabel,
       section: q.section || "",
       originalNumber: q.originalNumber,
+      scenarioId: q.scenarioId,
     })),
   };
 };
@@ -853,6 +935,15 @@ actions.getImage = async ({ subjectId, questionId }) => {
   );
   if (!res.Item) return { error: "No image found." };
   return { mediaType: res.Item.mediaType, data: res.Item.data };
+};
+
+// Public (no coach pin) - same trust level as getImage/getTest.
+actions.getScenario = async ({ subjectId, scenarioId }) => {
+  const res = await ddb.send(
+    new GetCommand({ TableName: TABLE, Key: { pk: `SUBJECT#${subjectId}`, sk: `SCENARIO#${scenarioId}` } })
+  );
+  if (!res.Item) return { error: "No scenario found." };
+  return { title: res.Item.title, text: res.Item.text };
 };
 
 actions.clearAttempts = async ({ subjectId, student }) => {

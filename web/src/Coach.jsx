@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { call, readFile, readImageForAttach } from "./api.js";
+import { call, readFile, readImageForAttach, extractPdfText } from "./api.js";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const BATCH = 5;
@@ -167,6 +167,7 @@ function SubjectWorkspace({ subject, pin, students, onChanged, onScoresChanged }
   const [retryNote, setRetryNote] = useState("");
 
   const [importMode, setImportMode] = useState("pair");
+  const [extractMode, setExtractMode] = useState("pdf");
   const [testFile, setTestFile] = useState(null);
   const [keyFile, setKeyFile] = useState(null);
   const [sourceLabel, setSourceLabel] = useState("");
@@ -256,8 +257,9 @@ function SubjectWorkspace({ subject, pin, students, onChanged, onScoresChanged }
     setErr("");
     setImportProgress({ batches: 0, added: 0 });
     try {
-      const testData = await readFile(testFile);
-      const keyData = importMode === "pair" ? await readFile(keyFile) : null;
+      const read = extractMode === "text" ? extractPdfText : readFile;
+      const testData = await read(testFile);
+      const keyData = importMode === "pair" ? await read(keyFile) : null;
       let totalAdded = 0;
       let consecutiveEmpty = 0;
       for (let batch = 1; batch <= MAX_IMPORT_BATCHES; batch++) {
@@ -382,6 +384,19 @@ function SubjectWorkspace({ subject, pin, students, onChanged, onScoresChanged }
             Self-contained
           </button>
         </div>
+        <div className="row" style={{ marginTop: 8 }}>
+          <span style={{ fontSize: 14 }}>Reading mode</span>
+          <select value={extractMode} onChange={(e) => setExtractMode(e.target.value)}>
+            <option value="pdf">Full PDF (reads visual answer marks)</option>
+            <option value="text">Text extract (cheaper, no visual cues)</option>
+          </select>
+        </div>
+        {extractMode === "text" && (
+          <p className="note" style={{ marginTop: 6 }}>
+            Sends far fewer tokens to Gemini, but can't see colored/bold answer markings or diagrams — read
+            everything extra carefully before approving.
+          </p>
+        )}
         <div className="stack" style={{ marginTop: 10 }}>
           <div>
             <div style={{ fontSize: 14, marginBottom: 4 }}>{importMode === "pair" ? "Test PDF" : "Exam PDF"}</div>
@@ -544,6 +559,20 @@ function QuestionEditor({ q, subjectId, pin, onChanged }) {
   const [imageBusy, setImageBusy] = useState(false);
   const [imageError, setImageError] = useState("");
 
+  // Read-only here - editing a shared scenario safely across every
+  // question that references it is a reasonable follow-up, not built yet.
+  const [scenario, setScenario] = useState(null);
+  useEffect(() => {
+    if (!q.scenarioId) return;
+    let cancelled = false;
+    call("getScenario", { subjectId, scenarioId: q.scenarioId }, pin).then((res) => {
+      if (!cancelled && res.text) setScenario(res);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [q.scenarioId, subjectId, pin]);
+
   useEffect(() => {
     if (!hasImage) {
       setImageUrl(null);
@@ -695,6 +724,12 @@ function QuestionEditor({ q, subjectId, pin, onChanged }) {
           </button>
         )}
       </div>
+      {scenario && (
+        <div style={{ border: "1px solid var(--grid)", padding: 10, marginTop: 8 }}>
+          <div className="eyebrow">{scenario.title}</div>
+          <p style={{ fontSize: 14, whiteSpace: "pre-wrap", marginBottom: 0 }}>{scenario.text}</p>
+        </div>
+      )}
       {(needsImage || hasImage) && (
         <div className="stack" style={{ marginTop: 8 }}>
           {needsImage && !hasImage && (

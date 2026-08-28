@@ -1,3 +1,8 @@
+import * as pdfjsLib from "pdfjs-dist";
+import pdfjsWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
+
 const API_URL = import.meta.env.VITE_API_URL;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -91,6 +96,27 @@ export function readFile(file) {
 
     reject(new Error(`${name} isn't a supported type. Use PDF, PNG, JPG, or plain text.`));
   });
+}
+
+// Cheaper alternative to sending a PDF as inline vision data: extract its
+// text client-side and send that instead. Costs far fewer tokens, but loses
+// anything that's only conveyed visually (a color/bold-only answer marking,
+// or a diagram with no surrounding text) - the exam import prompt adjusts
+// its instructions when it receives text instead of PDF bytes.
+export async function extractPdfText(file) {
+  const buffer = await file.arrayBuffer();
+  const doc = await pdfjsLib.getDocument({ data: buffer }).promise;
+  const pages = [];
+  for (let i = 1; i <= doc.numPages; i++) {
+    const page = await doc.getPage(i);
+    const content = await page.getTextContent();
+    pages.push(content.items.map((item) => item.str).join(" "));
+  }
+  const text = pages.join("\n\n").trim();
+  if (text.length < 20) {
+    throw new Error(`${file.name} has no extractable text - it may be a scan. Use Full PDF mode instead.`);
+  }
+  return { kind: "text", name: file.name, data: text };
 }
 
 // Downscales a manually-attached image (a circuit diagram, Punnett square,

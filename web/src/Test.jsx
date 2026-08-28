@@ -26,6 +26,9 @@ export default function Test({ student, subject, onDone }) {
   // re-fetch. Images are stored as separate DynamoDB records and pulled
   // lazily per question rather than bundled into getTest/submitTest.
   const [imageCache, setImageCache] = useState({});
+  // Keyed by scenarioId (not question id) - several sibling questions can
+  // share one scenario, and this naturally dedups the fetch across them.
+  const [scenarioCache, setScenarioCache] = useState({});
 
   useEffect(() => {
     let cancelled = false;
@@ -54,6 +57,42 @@ export default function Test({ student, subject, onDone }) {
       cancelled = true;
     };
   }, [at, questions, subject.id, imageCache]);
+
+  useEffect(() => {
+    const q = questions[at];
+    if (!q || !q.scenarioId || scenarioCache[q.scenarioId]) return;
+    let cancelled = false;
+    call("getScenario", { subjectId: subject.id, scenarioId: q.scenarioId }).then((res) => {
+      if (!cancelled && res.text) {
+        setScenarioCache((c) => ({ ...c, [q.scenarioId]: res }));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [at, questions, subject.id, scenarioCache]);
+
+  useEffect(() => {
+    if (!result) return;
+    const toFetchScenarios = [
+      ...new Set(result.results.filter((r) => r.scenarioId && !scenarioCache[r.scenarioId]).map((r) => r.scenarioId)),
+    ];
+    if (!toFetchScenarios.length) return;
+    let cancelled = false;
+    Promise.all(
+      toFetchScenarios.map((id) => call("getScenario", { subjectId: subject.id, scenarioId: id }).then((res) => [id, res]))
+    ).then((pairs) => {
+      if (cancelled) return;
+      setScenarioCache((c) => {
+        const next = { ...c };
+        for (const [id, res] of pairs) if (res.text) next[id] = res;
+        return next;
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [result, subject.id, scenarioCache]);
 
   useEffect(() => {
     if (!result) return;
@@ -170,6 +209,12 @@ export default function Test({ student, subject, onDone }) {
               <p>
                 <span className="qnum">{r.topic || "—"}</span>
               </p>
+              {r.scenarioId && scenarioCache[r.scenarioId] && (
+                <div className="scenario-block">
+                  <div className="eyebrow">{scenarioCache[r.scenarioId].title}</div>
+                  <p>{scenarioCache[r.scenarioId].text}</p>
+                </div>
+              )}
               <p>{r.question}</p>
               {r.hasImage &&
                 (imageCache[r.id] ? (
@@ -238,6 +283,15 @@ export default function Test({ student, subject, onDone }) {
       <div className="qnum">
         Question {at + 1} of {questions.length}
       </div>
+      {q.scenarioId &&
+        (scenarioCache[q.scenarioId] ? (
+          <div className="scenario-block">
+            <div className="eyebrow">{scenarioCache[q.scenarioId].title}</div>
+            <p>{scenarioCache[q.scenarioId].text}</p>
+          </div>
+        ) : (
+          <p className="progress-note">Loading scenario…</p>
+        ))}
       <p className="qtext">{q.question}</p>
       {q.hasImage &&
         (imageCache[q.id] ? (

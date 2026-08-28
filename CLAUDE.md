@@ -12,7 +12,16 @@ side is gated by a passcode checked server-side.
 - Deploy: `cd deploy; Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; .\deploy.ps1 -Region us-west-2`
 - Windows PowerShell 5.1. The user follows written steps carefully but isn't a developer —
   give one command at a time and say what output to expect.
-- Model is Gemini (`gemini-3.7-flash`), not Claude. Key lives in the Lambda's env vars.
+- Model is Gemini, not Claude — Claude Max (a claude.ai/Claude Code subscription) doesn't
+  cover API calls from custom code; that would need a separate, pay-per-token Anthropic
+  API key, which this app doesn't use. Gemini key lives in the Lambda's env vars.
+- **`deploy.ps1`'s `$Model` default (`gemini-flash-latest`) doesn't match `deploy.sh`'s or
+  `index.mjs`'s own fallback (`gemini-3.7-flash`).** Since deploys always go through
+  `deploy.ps1`, the actually-deployed model has been `gemini-flash-latest` this whole
+  time — confirmed by reading the live Lambda's env var directly, not by reading the code.
+  Don't assume `gemini-3.7-flash` is what's running; check
+  `aws lambda get-function-configuration --function-name sci-oly-api --region us-west-2
+  --query "Environment.Variables.MODEL"` if it matters.
 
 ## Pitfalls already paid for — don't re-derive these
 
@@ -74,6 +83,45 @@ side is gated by a passcode checked server-side.
   rounds to 1 decimal once before writing the row. Every reader (`ScorePlot.jsx`,
   `ScoreBoard`, the results header) just formats whatever number is there — don't add a
   `Number.isInteger(correct)` assumption anywhere in a future change.
+- **Exam import has two extraction modes, chosen per-import in the coach UI.** "Full PDF"
+  (default) sends the PDF as Gemini inline vision data, same as always — it can read
+  color/bold-only answer markings and see diagrams directly. "Text extract" runs
+  `pdfjs-dist` client-side (`extractPdfText` in `api.js`) and sends only the extracted
+  text, at far lower token cost — added after Gemini's monthly spend cap got hit
+  mid-import. In text mode, Gemini can't see color/bold-only markings (only an explicit
+  textual answer indicator survives) and can't see diagrams at all (only infer one
+  existed from surrounding wording) — `importExamBatch` adjusts its prompt wording based
+  on `testFile.kind`/`keyFile.kind` (`"text"` vs `"pdf"`, the same shape convention
+  `readFile` already uses) rather than a separately-plumbed flag. This is a deliberate,
+  accepted quality/cost tradeoff — text-mode imports need more careful manual review.
+- **`scenarioId` is an optional field, same lazily-fetched-sibling-record pattern as
+  `needsImage`/`hasImage`.** Case-study exams (seen first in Disease Detectives) run a
+  shared narrative passage — sometimes with a table — under several consecutive
+  sub-questions ("Scenario: Lake Event GI Outbreak" feeding ~19 questions). Rather than
+  duplicating that text into every question's own stem, it's stored once as a
+  `SCENARIO#{id}` row (sibling of `SRC#`/`IMAGE#` under the same `SUBJECT#` pk) and
+  fetched lazily via `getScenario` (public, same trust level as `getTest`/`getImage`).
+  Missing/undefined `scenarioId` means no scenario, same convention as every other
+  optional field here. **Dedup is server-side, by exact title match** (`resolveScenario`
+  in `index.mjs`) — a scenario's sub-questions commonly span more than one 10-question
+  import batch, and Gemini has no way to reference a DynamoDB id it created in an earlier
+  call, so each batch just repeats the same `scenarioTitle`/`scenarioText` verbatim on
+  every question that shares it, and the server reuses-or-creates the row by matching
+  the title string. Charts/diagrams inside a scenario still go through the existing
+  per-question `needsImage`/`attachImage` mechanism unchanged — there's no scenario-level
+  image, so two sibling questions needing the same chart each get it attached separately.
+  **Known gap:** deleting the last question referencing a scenario does not clean up the
+  orphaned `SCENARIO#` row (no reference-counting) — same "manual cleanup, not automatic"
+  posture as everything else under Known issues. If a full-table wipe like the one done
+  earlier this project is ever repeated, remember `SCENARIO#` rows too.
+- **A case-study exam with no answer key at all gets its synthesized answers *computed*
+  by the model, not read from a key.** Most case-study sub-questions are calculations
+  ("Compute the relative risk") or short definitions, which the existing synthesized-MCQ
+  path already targets — but with no key, Gemini has to derive the correct value itself
+  from the scenario's own stated data rather than read a stated answer. The prompt asks
+  it to show its work in `explanation` for exactly this reason; treat these as needing
+  closer manual verification than an ordinary synthesized question, since there's no
+  ground truth to check against besides doing the arithmetic yourself.
 - **Gemini 3.x rejects `temperature`, `top_p`, `top_k`.** Don't add them.
 - Uploaded files are never stored — each is condensed to an outline, and generation draws
   on the accumulated outlines. This is deliberate: keeps the table small and lets the bank
@@ -208,6 +256,13 @@ item for the blanks — both need their own image attached. Multi-pair matching 
 line connecting X to Y") remains unsupported and is silently skipped — a lettered-diagram
 shape can't represent two independent lists either, and this still needs its own future
 design if ever tackled.
+
+**Case-study questions (a shared scenario/passage feeding many sub-questions, common in
+Disease Detectives) are built via the `scenarioId`/`SCENARIO#` mechanism** (see Pitfalls)
+— discovered the same way labeling questions were, by the coach flagging a specific page
+that wasn't importing usefully. A question that asks the student to draw or sketch
+something (e.g. "draw the epicurve on your answer sheet") is skipped, same posture as
+breadboard/hands-on tasks below.
 
 Skip breadboard/hands-on tasks entirely (already enforced in the import prompt).
 Deduplicate on import — the three sample Circuit Lab exams overlap heavily on GFCI, fuses
