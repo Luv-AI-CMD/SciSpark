@@ -1,0 +1,5018 @@
+[
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:11.959Z"
+  },
+  "explanation": {
+   "S": "Clinical medicine focuses on diagnosing and treating individual patients, whereas public health focuses on population-level prevention, environmental factors, and contact tracing."
+  },
+  "id": {
+   "S": "mts20gxjn5n2dj"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Primary vs secondary prevention"
+    },
+    {
+     "S": "Individual vs population-based approaches"
+    },
+    {
+     "S": "Incidence vs prevalence"
+    },
+    {
+     "S": "Surveillance vs outbreak investigation"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "1"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "A clinician diagnoses tuberculosis in a patient and prescribes treatment. A public health professional investigates housing conditions and contacts of the patient. This contrast best illustrates:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Public Health vs Medicine"
+  },
+  "sk": {
+   "S": "Q#mts20gxjn5n2dj"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:11.980Z"
+  },
+  "explanation": {
+   "S": "The routine collection and systematic analysis of vital statistics (pioneered by figures like John Graunt and William Farr) laid the foundation for modern epidemiologic surveillance systems."
+  },
+  "id": {
+   "S": "mts20gy4ds42si"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Germ theory"
+    },
+    {
+     "S": "Vaccination"
+    },
+    {
+     "S": "Routine collection of vital statistics"
+    },
+    {
+     "S": "Antibiotic therapy"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "3"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which historical development most directly contributed to modern epidemiologic surveillance?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Surveillance History"
+  },
+  "sk": {
+   "S": "Q#mts20gy4ds42si"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:11.999Z"
+  },
+  "explanation": {
+   "S": "Establishing clinical diagnoses is a clinical medicine function for individual patient care, whereas epidemiology identifies risk factors, evaluates interventions, and guides prevention policies."
+  },
+  "id": {
+   "S": "mts20gynxbrirg"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Identifying risk factors"
+    },
+    {
+     "S": "Evaluating interventions"
+    },
+    {
+     "S": "Establishing clinical diagnoses"
+    },
+    {
+     "S": "Guiding prevention strategies"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "5"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which of the following is not a core role of epidemiology in public health?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Epidemiology Principles"
+  },
+  "sk": {
+   "S": "Q#mts20gynxbrirg"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:12.019Z"
+  },
+  "explanation": {
+   "S": "The spectrum of disease describes the variation in clinical presentation and severity of an infection/illness, ranging from asymptomatic/subclinical infections to fatal disease."
+  },
+  "id": {
+   "S": "mts20gz7ze3098"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Genetic diversity of pathogens"
+    },
+    {
+     "S": "Range of disease severity from subclinical to fatal"
+    },
+    {
+     "S": "Environmental variation in exposure"
+    },
+    {
+     "S": "Differences between chronic and acute disease"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "6"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "The spectrum of disease refers to:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Disease Transmission"
+  },
+  "sk": {
+   "S": "Q#mts20gz7ze3098"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:12.063Z"
+  },
+  "explanation": {
+   "S": "The natural history of disease refers to the progression of a disease process in an individual over time in the absence of treatment or intervention."
+  },
+  "id": {
+   "S": "mts20h0f7wqafo"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Herd immunity"
+    },
+    {
+     "S": "Chain of transmission"
+    },
+    {
+     "S": "Natural history of disease"
+    },
+    {
+     "S": "Ecological fallacy"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "7"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "A disease that progresses from exposure → latency → clinical disease → outcome without intervention is demonstrating:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Natural History of Disease"
+  },
+  "sk": {
+   "S": "Q#mts20h0f7wqafo"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:12.079Z"
+  },
+  "explanation": {
+   "S": "Creutzfeldt-Jakob disease is caused by infectious misfolded proteins called prions. Malaria is parasitic/protozoan, tuberculosis is bacterial, and influenza is viral."
+  },
+  "id": {
+   "S": "mts20h0v985l80"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Noninfectious – malaria"
+    },
+    {
+     "S": "Viral – tuberculosis"
+    },
+    {
+     "S": "Prion – Creutzfeldt-Jakob disease"
+    },
+    {
+     "S": "Bacterial – influenza"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "8"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which pair correctly matches the disease category with an example?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Infectious Disease Agents"
+  },
+  "sk": {
+   "S": "Q#mts20h0v985l80"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:12.099Z"
+  },
+  "explanation": {
+   "S": "Toxic chemical exposure typically exhibits a clear dose-response relationship, where higher exposure levels or concentrations correlate with increased risk or severity of toxic effects."
+  },
+  "id": {
+   "S": "mts20h1f30nbp5"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Genetic mutation"
+    },
+    {
+     "S": "Toxic chemical exposure"
+    },
+    {
+     "S": "Congenital anomaly"
+    },
+    {
+     "S": "Autoimmune disease"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "9"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which noninfectious cause of disease is most closely associated with dose-response effects?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Environmental Health"
+  },
+  "sk": {
+   "S": "Q#mts20h1f30nbp5"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:12.106Z"
+  },
+  "explanation": {
+   "S": "In epidemiology, risk is defined as the probability that an individual will develop a specified disease or health outcome within a defined time period."
+  },
+  "id": {
+   "S": "mts20h1m6jlxai"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "A confirmed diagnosis"
+    },
+    {
+     "S": "The probability of developing disease"
+    },
+    {
+     "S": "The presence of exposure"
+    },
+    {
+     "S": "The severity of illness"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "10"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "A risk is best defined as:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Epidemiology Principles"
+  },
+  "sk": {
+   "S": "Q#mts20h1m6jlxai"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:12.139Z"
+  },
+  "explanation": {
+   "S": "An epidemic refers to an increase, often sudden, in the number of cases of a disease above what is normally expected in that population over a broader geographic area (such as a region), whereas an outbreak is typically localized to a smaller setting."
+  },
+  "id": {
+   "S": "mts20h2js5xvao"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Two linked cases of botulism"
+    },
+    {
+     "S": "Expected seasonal influenza cases"
+    },
+    {
+     "S": "Sudden regional increase in measles cases"
+    },
+    {
+     "S": "Endemic malaria cases"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "11"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which situation best represents an epidemic rather than an outbreak?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Epidemic Patterns"
+  },
+  "sk": {
+   "S": "Q#mts20h2js5xvao"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:12.159Z"
+  },
+  "explanation": {
+   "S": "Active surveillance occurs when health department staff regularly initiate contact with healthcare providers, laboratories, or hospitals to seek information about cases."
+  },
+  "id": {
+   "S": "mts20h33tlg38g"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Physicians voluntarily reporting cases"
+    },
+    {
+     "S": "Automated lab reporting"
+    },
+    {
+     "S": "Health department actively contacting hospitals"
+    },
+    {
+     "S": "Reviewing death certificates"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "13"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which is an example of active surveillance?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Public Health Surveillance"
+  },
+  "sk": {
+   "S": "Q#mts20h33tlg38g"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:24.239Z"
+  },
+  "explanation": {
+   "S": "John Snow used descriptive epidemiology (mapping cases by person, place, and time) to trace the 1854 cholera outbreak in London to the Broad Street pump."
+  },
+  "id": {
+   "S": "mts20qenh2h7ye"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "The effectiveness of quarantine"
+    },
+    {
+     "S": "The importance of randomized trials"
+    },
+    {
+     "S": "Use of descriptive epidemiology to identify a source"
+    },
+    {
+     "S": "The role of immunity in disease spread"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "4"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "John Snow’s cholera investigation is considered foundational because it demonstrated:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "History of Epidemiology"
+  },
+  "sk": {
+   "S": "Q#mts20qenh2h7ye"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:24.244Z"
+  },
+  "explanation": {
+   "S": "Public health surveillance is the ongoing, systematic collection, analysis, and interpretation of health-related data essential to planning, implementation, and evaluation of public health practice to detect and respond to health problems."
+  },
+  "id": {
+   "S": "mts20qesnhxuvi"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Assign individual risk"
+    },
+    {
+     "S": "Detect and respond to health problems"
+    },
+    {
+     "S": "Prove causation"
+    },
+    {
+     "S": "Replace epidemiologic studies"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "14"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "The primary purpose of public health surveillance is to:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Public Health Surveillance"
+  },
+  "sk": {
+   "S": "Q#mts20qesnhxuvi"
+  }
+ },
+ {
+  "answer": {
+   "N": "0"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:24.259Z"
+  },
+  "explanation": {
+   "S": "A surveillance system that prioritizes timeliness over completeness often misses a substantial proportion of cases, sacrificing its sensitivity."
+  },
+  "id": {
+   "S": "mts20qf7exhqt5"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Sensitivity"
+    },
+    {
+     "S": "Representativeness"
+    },
+    {
+     "S": "Flexibility"
+    },
+    {
+     "S": "Simplicity"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "16"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "A surveillance system that is timely but incomplete most likely sacrifices:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Surveillance System Attributes"
+  },
+  "sk": {
+   "S": "Q#mts20qf7exhqt5"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:24.264Z"
+  },
+  "explanation": {
+   "S": "Sensitivity refers to the proportion of persons who truly have the condition that are correctly identified by the surveillance system."
+  },
+  "id": {
+   "S": "mts20qfcc6e4qd"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Predictive value positive"
+    },
+    {
+     "S": "Sensitivity"
+    },
+    {
+     "S": "Stability"
+    },
+    {
+     "S": "Acceptability"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "17"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which attribute of a surveillance system reflects its ability to correctly identify true cases?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Surveillance System Attributes"
+  },
+  "sk": {
+   "S": "Q#mts20qfcc6e4qd"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:24.269Z"
+  },
+  "explanation": {
+   "S": "Syndromic surveillance monitors symptom constellations (e.g., chief complaints in emergency departments) before definitive laboratory diagnoses are made, making it especially useful for early outbreak detection."
+  },
+  "id": {
+   "S": "mts20qfhoa3oeu"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Confirming diagnoses"
+    },
+    {
+     "S": "Early outbreak detection"
+    },
+    {
+     "S": "Measuring disease prevalence"
+    },
+    {
+     "S": "Determining causation"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "18"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Syndromic surveillance is particularly useful for:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Public Health Surveillance"
+  },
+  "sk": {
+   "S": "Q#mts20qfhoa3oeu"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:24.279Z"
+  },
+  "explanation": {
+   "S": "Vital statistics records (birth and death certificates) provide population-wide, long-term standardized data ideal for tracking mortality trends over time."
+  },
+  "id": {
+   "S": "mts20qfri5mjx5"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Case-control studies"
+    },
+    {
+     "S": "Hospital discharge data"
+    },
+    {
+     "S": "Vital statistics records"
+    },
+    {
+     "S": "Sentinel surveillance"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "19"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which data source is most appropriate for monitoring long-term mortality trends?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Surveillance Data Sources"
+  },
+  "sk": {
+   "S": "Q#mts20qfri5mjx5"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:24.284Z"
+  },
+  "explanation": {
+   "S": "Passive surveillance relies on healthcare providers and laboratories initiating case reports, which frequently leads to substantial underreporting."
+  },
+  "id": {
+   "S": "mts20qfw29ad2h"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "High cost"
+    },
+    {
+     "S": "Overreporting"
+    },
+    {
+     "S": "Underreporting"
+    },
+    {
+     "S": "Excessive timeliness"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "20"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "A limitation common to passive surveillance systems is:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Public Health Surveillance"
+  },
+  "sk": {
+   "S": "Q#mts20qfw29ad2h"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:24.289Z"
+  },
+  "explanation": {
+   "S": "Among the operational steps of an outbreak investigation, verifying the diagnosis and establishing the existence of an outbreak precede case finding, descriptive epidemiology, and analytical hypothesis testing."
+  },
+  "id": {
+   "S": "mts20qg17khwug"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Implement control measures"
+    },
+    {
+     "S": "Verify the diagnosis"
+    },
+    {
+     "S": "Generate hypotheses"
+    },
+    {
+     "S": "Describe cases by time, place, and person"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "21"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "The first operational step in an outbreak investigation is to:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Outbreak Investigation Steps"
+  },
+  "sk": {
+   "S": "Q#mts20qg17khwug"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:24.299Z"
+  },
+  "explanation": {
+   "S": "A case definition establishes a standard set of clinical and epidemiological criteria to ensure consistent, standardized case identification across investigators and settings."
+  },
+  "id": {
+   "S": "mts20qgbyhfnlq"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Establish causality"
+    },
+    {
+     "S": "Identify exposure sources"
+    },
+    {
+     "S": "Standardize case identification"
+    },
+    {
+     "S": "Calculate risk ratios"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "22"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Developing a case definition primarily helps investigators to:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Outbreak Investigation Steps"
+  },
+  "sk": {
+   "S": "Q#mts20qgbyhfnlq"
+  }
+ },
+ {
+  "answer": {
+   "N": "3"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:37.868Z"
+  },
+  "explanation": {
+   "S": "A standard case definition includes clinical criteria, laboratory criteria (when available), and restrictions by time, place, and person. Proposed interventions are control measures, not part of the definition used to identify cases."
+  },
+  "id": {
+   "S": "mts210x80yjugj"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Clinical criteria"
+    },
+    {
+     "S": "Laboratory criteria"
+    },
+    {
+     "S": "Person, place, and time"
+    },
+    {
+     "S": "Proposed intervention"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "23"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which component is not required in a standard case definition?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Outbreak Investigation"
+  },
+  "sk": {
+   "S": "Q#mts210x80yjugj"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:37.879Z"
+  },
+  "explanation": {
+   "S": "A point-source epidemic curve characteristically exhibits a steep upward slope reflecting rapid exposure of individuals within a single incubation period, followed by a more gradual tailing off."
+  },
+  "id": {
+   "S": "mts210xjfxmqe8"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Continuous common-source exposure"
+    },
+    {
+     "S": "Point-source exposure"
+    },
+    {
+     "S": "Propagated transmission"
+    },
+    {
+     "S": "Endemic transmission"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "24"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "An epidemic curve with a sharp rise and gradual decline suggests:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Outbreak Investigation"
+  },
+  "sk": {
+   "S": "Q#mts210xjfxmqe8"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:37.884Z"
+  },
+  "explanation": {
+   "S": "Propagated outbreaks spread from person to person (or via intermediate hosts), resulting in a series of progressively taller peaks spaced approximately one incubation period apart."
+  },
+  "id": {
+   "S": "mts210xo8belpj"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Foodborne illness"
+    },
+    {
+     "S": "Water contamination"
+    },
+    {
+     "S": "Person-to-person transmission"
+    },
+    {
+     "S": "Chemical exposure"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "25"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "A propagated outbreak is most likely associated with:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Disease Transmission"
+  },
+  "sk": {
+   "S": "Q#mts210xo8belpj"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:37.909Z"
+  },
+  "explanation": {
+   "S": "A line listing organizes data in a grid where each row represents an individual case and each column records key demographic, clinical, and exposure characteristics."
+  },
+  "id": {
+   "S": "mts210ydg71rpc"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Calculating incidence rates"
+    },
+    {
+     "S": "Summarizing individual case characteristics"
+    },
+    {
+     "S": "Identifying causal mechanisms"
+    },
+    {
+     "S": "Testing hypotheses statistically"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "26"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Line listings are particularly useful for:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Outbreak Investigation"
+  },
+  "sk": {
+   "S": "Q#mts210ydg71rpc"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:37.914Z"
+  },
+  "explanation": {
+   "S": "Case-control studies begin with individuals who already have the outcome (cases) and compare their exposures to controls, making them far more efficient for rare outcomes than cohort studies."
+  },
+  "id": {
+   "S": "mts210yiiswbeg"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Cohort study"
+    },
+    {
+     "S": "Case-control study"
+    },
+    {
+     "S": "Cross-sectional study"
+    },
+    {
+     "S": "Ecological study"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "27"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which study design is most efficient for investigating a rare disease?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Study Designs"
+  },
+  "sk": {
+   "S": "Q#mts210yiiswbeg"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:37.919Z"
+  },
+  "explanation": {
+   "S": "The ecological fallacy occurs when inferences about individual individuals are incorrectly deduced solely from aggregate population-level statistics."
+  },
+  "id": {
+   "S": "mts210yn616e86"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "High cost"
+    },
+    {
+     "S": "Recall bias"
+    },
+    {
+     "S": "Ecological fallacy"
+    },
+    {
+     "S": "Small sample size"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "28"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "A major limitation of ecological studies is:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Study Designs"
+  },
+  "sk": {
+   "S": "Q#mts210yn616e86"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:37.923Z"
+  },
+  "explanation": {
+   "S": "Cross-sectional studies assess both exposure status and disease status at a single point in time, providing a snapshot of prevalence without establishing temporality."
+  },
+  "id": {
+   "S": "mts210yr65rdgg"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Cohort"
+    },
+    {
+     "S": "Case-control"
+    },
+    {
+     "S": "Cross-sectional"
+    },
+    {
+     "S": "Experimental"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "29"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which study design measures exposure and outcome at the same time?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Study Designs"
+  },
+  "sk": {
+   "S": "Q#mts210yr65rdgg"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:37.943Z"
+  },
+  "explanation": {
+   "S": "Because cohort studies follow exposed and unexposed populations over time to determine disease incidence, the relative risk (risk ratio) can be calculated directly."
+  },
+  "id": {
+   "S": "mts210zb9w8xzs"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Odds ratio"
+    },
+    {
+     "S": "Risk difference"
+    },
+    {
+     "S": "Relative risk"
+    },
+    {
+     "S": "Prevalence ratio"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "30"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "In a cohort study, the primary measure of association is:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Epidemiologic Measures"
+  },
+  "sk": {
+   "S": "Q#mts210zb9w8xzs"
+  }
+ },
+ {
+  "answer": {
+   "N": "3"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:37.959Z"
+  },
+  "explanation": {
+   "S": "The chain of transmission consists of the infectious agent, reservoir, portal of exit, mode of transmission (which may include a vector), portal of entry, and susceptible host. The incubation period is a time interval, not a component link of the chain."
+  },
+  "id": {
+   "S": "mts210zrvqr3wj"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Infectious agent"
+    },
+    {
+     "S": "Reservoir"
+    },
+    {
+     "S": "Vector"
+    },
+    {
+     "S": "Incubation period"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "34"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "The chain of transmission includes all of the following except:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Disease Transmission"
+  },
+  "sk": {
+   "S": "Q#mts210zrvqr3wj"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:37.979Z"
+  },
+  "explanation": {
+   "S": "The attack rate is the proportion of an initially disease-free population that becomes ill during a defined outbreak period, making it synonymous with cumulative incidence or incidence proportion."
+  },
+  "id": {
+   "S": "mts2110bl494bm"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Prevalence of disease"
+    },
+    {
+     "S": "Incidence proportion during an outbreak"
+    },
+    {
+     "S": "Incidence rate over time"
+    },
+    {
+     "S": "Case-fatality ratio"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "37"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Attack rate is best defined as:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Epidemiologic Measures"
+  },
+  "sk": {
+   "S": "Q#mts2110bl494bm"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:56.401Z"
+  },
+  "explanation": {
+   "S": "Pulsed-field gel electrophoresis (PFGE) and single nucleotide polymorphism (SNP) mapping are molecular epidemiology tools used to determine the genetic relatedness of pathogen isolates to link outbreak cases to common sources."
+  },
+  "id": {
+   "S": "mts21f810de1nx"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Diagnose individual cases"
+    },
+    {
+     "S": "Measure disease prevalence"
+    },
+    {
+     "S": "Determine genetic relatedness of pathogens"
+    },
+    {
+     "S": "Calculate attack rates"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "35"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "PFGE and SNP mapping are primarily used to:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Molecular Epidemiology"
+  },
+  "sk": {
+   "S": "Q#mts21f810de1nx"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:56.419Z"
+  },
+  "explanation": {
+   "S": "PulseNet is a national laboratory network that utilizes molecular subtyping methods (such as PFGE and whole genome sequencing) to detect and connect foodborne illness cases and outbreaks."
+  },
+  "id": {
+   "S": "mts21f8jn63qvd"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "A surveillance database for chronic disease"
+    },
+    {
+     "S": "A national molecular subtyping network"
+    },
+    {
+     "S": "A vaccine registry"
+    },
+    {
+     "S": "An international outbreak response team"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "36"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "PulseNet is best described as:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Surveillance Systems"
+  },
+  "sk": {
+   "S": "Q#mts21f8jn63qvd"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:56.424Z"
+  },
+  "explanation": {
+   "S": "A relative risk (RR) > 1.0 indicates that the risk of disease is higher in the exposed group than in the unexposed group (an association with increased risk). It does not by itself prove causation."
+  },
+  "id": {
+   "S": "mts21f8o9j4o53"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Is protective"
+    },
+    {
+     "S": "Has no effect"
+    },
+    {
+     "S": "Is associated with increased risk"
+    },
+    {
+     "S": "Proves causation"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "38"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "A relative risk greater than 1 indicates that the exposure:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Measures of Association"
+  },
+  "sk": {
+   "S": "Q#mts21f8o9j4o53"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:56.429Z"
+  },
+  "explanation": {
+   "S": "Confidence intervals provide a range of plausible values for a parameter estimate, with narrower intervals reflecting greater precision of the estimate."
+  },
+  "id": {
+   "S": "mts21f8t53l23q"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Eliminate bias"
+    },
+    {
+     "S": "Measure statistical power"
+    },
+    {
+     "S": "Indicate precision of estimates"
+    },
+    {
+     "S": "Replace hypothesis testing"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "39"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Confidence intervals are useful because they:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Biostatistics"
+  },
+  "sk": {
+   "S": "Q#mts21f8t53l23q"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:56.439Z"
+  },
+  "explanation": {
+   "S": "For ratio measures such as relative risk, the null value representing no association is 1.0. If a 95% confidence interval includes 1.0, the finding is not statistically significant at the 0.05 level."
+  },
+  "id": {
+   "S": "mts21f93lwgxbq"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Strong association"
+    },
+    {
+     "S": "Statistical significance"
+    },
+    {
+     "S": "No statistically significant association"
+    },
+    {
+     "S": "Measurement error"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "40"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "A confidence interval that includes 1.0 for a relative risk suggests:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Biostatistics"
+  },
+  "sk": {
+   "S": "Q#mts21f93lwgxbq"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:56.444Z"
+  },
+  "explanation": {
+   "S": "Stratification is an analytic technique where data are divided into subgroups (strata) based on a third variable to evaluate and control for confounding."
+  },
+  "id": {
+   "S": "mts21f987y5x00"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Increase sample size"
+    },
+    {
+     "S": "Control confounding"
+    },
+    {
+     "S": "Improve surveillance sensitivity"
+    },
+    {
+     "S": "Detect outbreaks earlier"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "42"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Stratification is primarily used to:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Epidemiologic Analysis"
+  },
+  "sk": {
+   "S": "Q#mts21f987y5x00"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:56.459Z"
+  },
+  "explanation": {
+   "S": "Vaccine efficacy refers to the reduction in disease incidence among vaccinated individuals under ideal, controlled conditions, typically measured in double-blind randomized controlled trials."
+  },
+  "id": {
+   "S": "mts21f9n9lxn1j"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Observational studies"
+    },
+    {
+     "S": "Case-control studies"
+    },
+    {
+     "S": "Randomized controlled trials"
+    },
+    {
+     "S": "Ecological studies"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "44"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Vaccine efficacy is typically measured using:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Vaccine Evaluation"
+  },
+  "sk": {
+   "S": "Q#mts21f9n9lxn1j"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:56.465Z"
+  },
+  "explanation": {
+   "S": "While vaccine efficacy evaluates protection in ideal trial settings, vaccine effectiveness evaluates performance in routine clinical practice and real-world conditions."
+  },
+  "id": {
+   "S": "mts21f9tvlugxz"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Immune response"
+    },
+    {
+     "S": "Biological plausibility"
+    },
+    {
+     "S": "Real-world performance"
+    },
+    {
+     "S": "Herd immunity threshold"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "45"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Vaccine effectiveness differs from efficacy because it measures:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Vaccine Evaluation"
+  },
+  "sk": {
+   "S": "Q#mts21f9tvlugxz"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:56.469Z"
+  },
+  "explanation": {
+   "S": "An incidence rate includes person-time at risk in its denominator, whereas an incidence proportion (cumulative incidence) simply divides the number of new cases by the total population at risk at baseline."
+  },
+  "id": {
+   "S": "mts21f9xrv631c"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Disease severity"
+    },
+    {
+     "S": "Population size"
+    },
+    {
+     "S": "Time at risk"
+    },
+    {
+     "S": "Case fatality"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "46"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Incidence rate differs from incidence proportion because it incorporates:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Morbidity Measures"
+  },
+  "sk": {
+   "S": "Q#mts21f9xrv631c"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:32:56.483Z"
+  },
+  "explanation": {
+   "S": "A mortality rate quantifies the frequency of deaths occurring in a defined total population over a specified time interval."
+  },
+  "id": {
+   "S": "mts21fabs2a7xq"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Risk of death among cases"
+    },
+    {
+     "S": "Deaths in a population over time"
+    },
+    {
+     "S": "Proportion of fatal cases"
+    },
+    {
+     "S": "Life expectancy"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "48"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Mortality rate measures:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Mortality Measures"
+  },
+  "sk": {
+   "S": "Q#mts21fabs2a7xq"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:10.678Z"
+  },
+  "explanation": {
+   "S": "An odds ratio (OR) equal to 1.0 means there is no difference in the odds of exposure between cases and controls, indicating no association between the exposure and outcome."
+  },
+  "id": {
+   "S": "mts21q8m557gy9"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Strong association"
+    },
+    {
+     "S": "Protective exposure"
+    },
+    {
+     "S": "No association"
+    },
+    {
+     "S": "Causal relationship"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "32"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "An odds ratio of 1.0 indicates:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Measures of Association"
+  },
+  "sk": {
+   "S": "Q#mts21q8m557gy9"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:10.684Z"
+  },
+  "explanation": {
+   "S": "Confounding is a distortion of the association between an exposure and an outcome by a third variable that is associated with both the exposure and the outcome."
+  },
+  "id": {
+   "S": "mts21q8szf3bno"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Random error affects results"
+    },
+    {
+     "S": "An exposure is misclassified"
+    },
+    {
+     "S": "A third factor is associated with both exposure and outcome"
+    },
+    {
+     "S": "Sample size is too small"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "41"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Confounding occurs when:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Epidemiologic Bias"
+  },
+  "sk": {
+   "S": "Q#mts21q8szf3bno"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:10.699Z"
+  },
+  "explanation": {
+   "S": "Because case-control studies assess past exposures retrospectively after the outcome is known, cases are often more likely than controls to selectively or differently remember previous exposures (recall bias)."
+  },
+  "id": {
+   "S": "mts21q972sfpdb"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Selection bias"
+    },
+    {
+     "S": "Recall bias"
+    },
+    {
+     "S": "Measurement bias"
+    },
+    {
+     "S": "Publication bias"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "43"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which bias is most common in case-control studies?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Epidemiologic Bias"
+  },
+  "sk": {
+   "S": "Q#mts21q972sfpdb"
+  }
+ },
+ {
+  "answer": {
+   "N": "0"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:10.719Z"
+  },
+  "explanation": {
+   "S": "Prevalence depends on both the rate of new cases appearing (incidence) and how long cases stay diseased before recovery or death (duration)."
+  },
+  "id": {
+   "S": "mts21q9rjzzr44"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Incidence and disease duration"
+    },
+    {
+     "S": "Attack rate"
+    },
+    {
+     "S": "Mortality rate only"
+    },
+    {
+     "S": "Exposure frequency"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "47"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Prevalence is most influenced by:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Morbidity Measures"
+  },
+  "sk": {
+   "S": "Q#mts21q9rjzzr44"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:10.739Z"
+  },
+  "explanation": {
+   "S": "Case-fatality ratio measures the proportion of individuals diagnosed with a specific disease who die from that disease."
+  },
+  "id": {
+   "S": "mts21qab9lso8a"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Deaths divided by population"
+    },
+    {
+     "S": "Deaths among diagnosed cases"
+    },
+    {
+     "S": "Incidence of fatal disease"
+    },
+    {
+     "S": "Mortality over time"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "49"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Case-fatality ratio is best described as:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Mortality Measures"
+  },
+  "sk": {
+   "S": "Q#mts21qab9lso8a"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:10.744Z"
+  },
+  "explanation": {
+   "S": "Prevalence roughly equals incidence multiplied by average duration. If incidence remains constant but prevalence increases, disease duration—such as patient survival time—must have increased."
+  },
+  "id": {
+   "S": "mts21qagutmjl3"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Increased transmission"
+    },
+    {
+     "S": "Improved case detection"
+    },
+    {
+     "S": "Longer survival"
+    },
+    {
+     "S": "Reporting bias"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "50"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "A rising prevalence with stable incidence most likely indicates:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Morbidity Measures"
+  },
+  "sk": {
+   "S": "Q#mts21qagutmjl3"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:10.759Z"
+  },
+  "explanation": {
+   "S": "Line graphs are the standard graphical tool to display continuous changes and trends in rates or numbers over time."
+  },
+  "id": {
+   "S": "mts21qavrhioh9"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Pie chart"
+    },
+    {
+     "S": "Bar graph"
+    },
+    {
+     "S": "Line graph"
+    },
+    {
+     "S": "Scatter plot"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "51"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which graph is most appropriate for showing disease trends over time?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Data Presentation"
+  },
+  "sk": {
+   "S": "Q#mts21qavrhioh9"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:10.764Z"
+  },
+  "explanation": {
+   "S": "Descriptive epidemiology characterizes health events in terms of person (who), place (where), and time (when), whereas analytic epidemiology addresses why and how."
+  },
+  "id": {
+   "S": "mts21qb0m5tb3b"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Why disease occurs"
+    },
+    {
+     "S": "How interventions work"
+    },
+    {
+     "S": "Who, where, and when"
+    },
+    {
+     "S": "Biological mechanisms"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "52"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Descriptive epidemiology primarily addresses:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Descriptive Epidemiology"
+  },
+  "sk": {
+   "S": "Q#mts21qb0m5tb3b"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:10.779Z"
+  },
+  "explanation": {
+   "S": "The formula for the herd immunity threshold (HIT) is 1 - (1/R₀), representing the fraction of the population that must be immune to prevent sustained transmission."
+  },
+  "id": {
+   "S": "mts21qbflchuw1"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "1 − R₀"
+    },
+    {
+     "S": "R₀ ÷ population"
+    },
+    {
+     "S": "1 − (1/R₀)"
+    },
+    {
+     "S": "R₀ × incidence"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "58"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Herd immunity threshold is calculated using:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Disease Transmission"
+  },
+  "sk": {
+   "S": "Q#mts21qbflchuw1"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:10.784Z"
+  },
+  "explanation": {
+   "S": "When Rₑ < 1, each infected person infects fewer than one other person on average, leading to a decline in disease transmission over time."
+  },
+  "id": {
+   "S": "mts21qbk6qcx3b"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Endemic transmission"
+    },
+    {
+     "S": "Growing outbreak"
+    },
+    {
+     "S": "Declining transmission"
+    },
+    {
+     "S": "No exposure"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "59"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "An effective reproductive number (Rₑ) less than 1 indicates:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Disease Transmission"
+  },
+  "sk": {
+   "S": "Q#mts21qbk6qcx3b"
+  }
+ },
+ {
+  "answer": {
+   "N": "3"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:27.515Z"
+  },
+  "explanation": {
+   "S": "Endemic refers to the constant presence and/or usual prevalence of a disease or infectious agent in a population within a geographic area."
+  },
+  "id": {
+   "S": "mts2238b8ksnvo"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Epidemic"
+    },
+    {
+     "S": "Pandemic"
+    },
+    {
+     "S": "Sporadic"
+    },
+    {
+     "S": "Endemic"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "12"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Disease that is consistently present at a baseline level within a population is described as:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Disease Transmission"
+  },
+  "sk": {
+   "S": "Q#mts2238b8ksnvo"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:27.521Z"
+  },
+  "explanation": {
+   "S": "Primary prevention aims to prevent disease or injury before it ever occurs by preventing exposures to hazards and altering unhealthy behaviors."
+  },
+  "id": {
+   "S": "mts2238hmg2hvy"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Early detection"
+    },
+    {
+     "S": "Reducing disease complications"
+    },
+    {
+     "S": "Preventing disease occurrence"
+    },
+    {
+     "S": "Rehabilitation"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "53"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Primary prevention focuses on:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Prevention Strategies"
+  },
+  "sk": {
+   "S": "Q#mts2238hmg2hvy"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:27.525Z"
+  },
+  "explanation": {
+   "S": "Secondary prevention involves screening and early detection to identify and treat diseases in their earliest stages before clinical progression."
+  },
+  "id": {
+   "S": "mts2238lvkh59s"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Vaccination"
+    },
+    {
+     "S": "Screening tests"
+    },
+    {
+     "S": "Physical therapy"
+    },
+    {
+     "S": "Palliative care"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "54"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Secondary prevention is best illustrated by:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Prevention Strategies"
+  },
+  "sk": {
+   "S": "Q#mts2238lvkh59s"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:27.542Z"
+  },
+  "explanation": {
+   "S": "Tertiary prevention focuses on managing established disease and rehabilitating individuals to reduce disability and complications."
+  },
+  "id": {
+   "S": "mts22392dlpkg4"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Prevent exposure"
+    },
+    {
+     "S": "Detect disease early"
+    },
+    {
+     "S": "Reduce disability"
+    },
+    {
+     "S": "Eliminate risk factors"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "55"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Tertiary prevention aims to:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Prevention Strategies"
+  },
+  "sk": {
+   "S": "Q#mts22392dlpkg4"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:27.547Z"
+  },
+  "explanation": {
+   "S": "Herd immunity protects susceptible individuals because the high proportion of immune individuals decreases the likelihood of pathogen transmission."
+  },
+  "id": {
+   "S": "mts22397srr6uo"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Eliminating pathogens"
+    },
+    {
+     "S": "Reducing opportunities for transmission"
+    },
+    {
+     "S": "Increasing individual resistance"
+    },
+    {
+     "S": "Preventing mutation"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "56"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Herd immunity protects individuals by:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Immunity"
+  },
+  "sk": {
+   "S": "Q#mts22397srr6uo"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:27.552Z"
+  },
+  "explanation": {
+   "S": "Epidemiologic analysis entails examining patterns across time, calculating measures of frequency, and comparing disease occurrences across defined populations."
+  },
+  "id": {
+   "S": "mts2239c3fkdcz"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Clinical medicine"
+    },
+    {
+     "S": "Laboratory science"
+    },
+    {
+     "S": "Epidemiologic analysis"
+    },
+    {
+     "S": "Health policy"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "60"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Identifying trends, calculating rates, and comparing groups are core components of:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Epidemiologic Analysis"
+  },
+  "sk": {
+   "S": "Q#mts2239c3fkdcz"
+  }
+ },
+ {
+  "answer": {
+   "N": "3"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:27.559Z"
+  },
+  "explanation": {
+   "S": "Syndromic surveillance relies on pre-diagnostic indicators like chief complaints, which can be influenced by changes in healthcare-seeking behaviors (e.g., heightened public concern or media coverage) without a true increase in confirmed cases."
+  },
+  "id": {
+   "S": "mts2239jixx5nb"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "The system has low sensitivity"
+    },
+    {
+     "S": "The system has high specificity"
+    },
+    {
+     "S": "The disease incubation period has shortened"
+    },
+    {
+     "S": "Changes in healthcare-seeking behavior are inflating case counts"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "62"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "A city implements syndromic surveillance using emergency department chief complaints. The system identifies a sharp increase in “flu-like illness,” but laboratory-confirmed cases remain unchanged. Which is the MOST likely explanation?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Surveillance"
+  },
+  "sk": {
+   "S": "Q#mts2239jixx5nb"
+  }
+ },
+ {
+  "answer": {
+   "N": "3"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:27.564Z"
+  },
+  "explanation": {
+   "S": "While clinical medicine focuses on diagnosing and treating the individual patient, epidemiology focuses on the population level by identifying source exposures and preventing further transmission."
+  },
+  "id": {
+   "S": "mts2239oppauyy"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Prescribing intravenous fluids"
+    },
+    {
+     "S": "Ordering diagnostic stool cultures"
+    },
+    {
+     "S": "Monitoring electrolyte balance"
+    },
+    {
+     "S": "Interviewing recent contacts to identify a common exposure"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "63"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "A clinician treats a patient with severe dehydration following a gastrointestinal illness. A public health epidemiologist reviews the same case. Which action BEST reflects the public health approach?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Public Health Approach"
+  },
+  "sk": {
+   "S": "Q#mts2239oppauyy"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:27.568Z"
+  },
+  "explanation": {
+   "S": "High sensitivity ensures that virtually all true cases or potential outbreaks are detected promptly, prioritizing early warning over false-positive suppression."
+  },
+  "id": {
+   "S": "mts2239srtivy5"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Specificity"
+    },
+    {
+     "S": "Representativeness"
+    },
+    {
+     "S": "Sensitivity"
+    },
+    {
+     "S": "Predictive value positive"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "64"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which surveillance system attribute is MOST important when the goal is early outbreak detection, even at the cost of false positives?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Surveillance"
+  },
+  "sk": {
+   "S": "Q#mts2239srtivy5"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:27.579Z"
+  },
+  "explanation": {
+   "S": "When the entire defined population of attendees is known and their exposure status is documented, a retrospective cohort study is the most appropriate design to calculate attack rates and relative risks."
+  },
+  "id": {
+   "S": "mts223a30mtsgl"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Case-control"
+    },
+    {
+     "S": "Cohort"
+    },
+    {
+     "S": "Cross-sectional"
+    },
+    {
+     "S": "Ecological"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "65"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "An investigator wants to examine whether attendance at a one-day event is associated with illness. Exposure status is known for all attendees. Which study design is MOST appropriate?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Study Design"
+  },
+  "sk": {
+   "S": "Q#mts223a30mtsgl"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:50.343Z"
+  },
+  "explanation": {
+   "S": "Recall bias occurs when cases, having experienced illness, remember or report past exposures differently or more thoroughly than controls."
+  },
+  "id": {
+   "S": "mts22kufazq5k1"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Laboratory tests misclassify cases"
+    },
+    {
+     "S": "Cases are more likely than controls to remember exposures"
+    },
+    {
+     "S": "Health records omit mild cases"
+    },
+    {
+     "S": "An exposure is associated with age"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "66"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which situation BEST illustrates recall bias?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Epidemiologic Bias"
+  },
+  "sk": {
+   "S": "Q#mts22kufazq5k1"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:50.349Z"
+  },
+  "explanation": {
+   "S": "Temperature is a confounder because higher temperatures lead to both increased ice cream consumption and increased swimming activities, which increases drowning risk."
+  },
+  "id": {
+   "S": "mts22kul2ryp6t"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Age"
+    },
+    {
+     "S": "Temperature"
+    },
+    {
+     "S": "Gender"
+    },
+    {
+     "S": "Swimming ability"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "67"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "An apparent association is observed between ice cream consumption and drowning deaths. Which variable is MOST likely a confounder?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Confounding"
+  },
+  "sk": {
+   "S": "Q#mts22kul2ryp6t"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:50.359Z"
+  },
+  "explanation": {
+   "S": "A point-source outbreak is characterized by a rapid, sharp increase and subsequent decline within a single incubation period without secondary waves."
+  },
+  "id": {
+   "S": "mts22kuvj3anlz"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Propagated outbreak"
+    },
+    {
+     "S": "Continuous common source"
+    },
+    {
+     "S": "Point-source exposure"
+    },
+    {
+     "S": "Seasonal epidemic"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "68"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "An epi curve shows a sharp rise and fall in cases over 24 hours, with no secondary peaks. This pattern MOST strongly suggests:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Epidemic Curves"
+  },
+  "sk": {
+   "S": "Q#mts22kuvj3anlz"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:50.364Z"
+  },
+  "explanation": {
+   "S": "Relative risk is the ratio of the attack rate in the exposed group to the attack rate in the unexposed group. When the attack rates are identical, the ratio is 1."
+  },
+  "id": {
+   "S": "mts22kv0mcc84u"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "0"
+    },
+    {
+     "S": "1"
+    },
+    {
+     "S": "Greater than 1"
+    },
+    {
+     "S": "Undefined"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "69"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "If two groups have identical attack rates, the relative risk will be:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Measures of Association"
+  },
+  "sk": {
+   "S": "Q#mts22kv0mcc84u"
+  }
+ },
+ {
+  "answer": {
+   "N": "0"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:50.379Z"
+  },
+  "explanation": {
+   "S": "A relative risk of 0.5 means that the risk of illness in the exposed group is 0.5 times (or half) the risk in the unexposed group."
+  },
+  "id": {
+   "S": "mts22kvfu24pi4"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Have half the risk of disease compared to unexposed"
+    },
+    {
+     "S": "Are twice as likely to become ill"
+    },
+    {
+     "S": "Have no association with disease"
+    },
+    {
+     "S": "Have a protective exposure that proves causality"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "70"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "A relative risk of 0.5 indicates that exposed individuals:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Measures of Association"
+  },
+  "sk": {
+   "S": "Q#mts22kvfu24pi4"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:50.399Z"
+  },
+  "explanation": {
+   "S": "In case-control studies, which are typically used for studying rare diseases where true population incidence cannot be determined, the odds ratio serves as the appropriate measure of association."
+  },
+  "id": {
+   "S": "mts22kvz4ftava"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "When disease incidence is high"
+    },
+    {
+     "S": "When studying rare diseases"
+    },
+    {
+     "S": "When exposure is common"
+    },
+    {
+     "S": "When conducting cohort studies"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "71"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "In which situation is an odds ratio preferred over a relative risk?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Study Design"
+  },
+  "sk": {
+   "S": "Q#mts22kvz4ftava"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:33:50.419Z"
+  },
+  "explanation": {
+   "S": "Temporality is the Bradford Hill criterion establishing that the cause or exposure must precede the onset of the effect or disease."
+  },
+  "id": {
+   "S": "mts22kwj6u29h1"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Consistency"
+    },
+    {
+     "S": "Strength"
+    },
+    {
+     "S": "Temporality"
+    },
+    {
+     "S": "Plausibility"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "72"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which Bradford Hill criterion is satisfied if exposure ALWAYS occurs before disease onset?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Bradford Hill Criteria"
+  },
+  "sk": {
+   "S": "Q#mts22kwj6u29h1"
+  }
+ },
+ {
+  "answer": {
+   "N": "0"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:34:14.069Z"
+  },
+  "explanation": {
+   "S": "According to the Bradford Hill criteria, temporality (the exposure preceding the disease) is an absolute prerequisite for causation; without it, causality is disproved."
+  },
+  "id": {
+   "S": "mts2335hsi391b"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Lack of temporal relationship"
+    },
+    {
+     "S": "Strong association"
+    },
+    {
+     "S": "Biological plausibility"
+    },
+    {
+     "S": "Dose-response relationship"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "73"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which scenario MOST weakens a causal claim?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Bradford Hill Criteria"
+  },
+  "sk": {
+   "S": "Q#mts2335hsi391b"
+  }
+ },
+ {
+  "answer": {
+   "N": "3"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:34:14.079Z"
+  },
+  "explanation": {
+   "S": "Collecting identifiable personal data without consent or proper authorization directly threatens individual privacy and raises serious ethical and legal concerns in public health surveillance."
+  },
+  "id": {
+   "S": "mts2335r239hzs"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Use of aggregated data"
+    },
+    {
+     "S": "Delayed reporting"
+    },
+    {
+     "S": "Low sensitivity"
+    },
+    {
+     "S": "Collection of identifiable personal data without consent"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "75"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which situation raises the GREATEST ethical concern in surveillance?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Public Health Ethics"
+  },
+  "sk": {
+   "S": "Q#mts2335r239hzs"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:34:59.160Z"
+  },
+  "explanation": {
+   "S": "When the initial hypothesis is not supported by analytic epidemiological data, investigators must revise the hypothesis (e.g., exploring other exposures or modes of transmission) rather than simply stopping the investigation."
+  },
+  "id": {
+   "S": "mts241y0cfidgk"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Conclude there is no outbreak"
+    },
+    {
+     "S": "Revise the hypothesis"
+    },
+    {
+     "S": "Stop the investigation"
+    },
+    {
+     "S": "Increase sample size without changing approach"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "76"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "After analyzing outbreak data, no significant association is found between suspected exposure and illness.\nWhat is the BEST next step?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Outbreak Investigation"
+  },
+  "sk": {
+   "S": "Q#mts241y0cfidgk"
+  }
+ },
+ {
+  "answer": {
+   "N": "0"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:34:59.165Z"
+  },
+  "explanation": {
+   "S": "An outbreak requires cases to be in excess of normal expectancy. An increase in visits could stem from seasonal variation, shifts in healthcare-seeking behavior, or lack of baseline comparison."
+  },
+  "id": {
+   "S": "mts241y5gwpm09"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "The increase may reflect seasonal variation, increased healthcare utilization, or a lack of comparison to expected baseline rates."
+    },
+    {
+     "S": "Respiratory symptoms are subjective and can never be included in an outbreak case definition."
+    },
+    {
+     "S": "Extreme heat completely eliminates infectious pathogens, so infectious outbreaks are impossible."
+    },
+    {
+     "S": "Surveillance systems automatically disregard emergency room visit data during extreme weather."
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "1"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "A city health department notices an increase in emergency room visits for respiratory symptoms after a heatwave. Which of the following best explains why this observation alone does not confirm an outbreak?"
+  },
+  "section": {
+   "S": "Open Ended"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": true
+  },
+  "topic": {
+   "S": "Surveillance and Outbreaks"
+  },
+  "sk": {
+   "S": "Q#mts241y5gwpm09"
+  }
+ },
+ {
+  "answer": {
+   "N": "0"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:34:59.170Z"
+  },
+  "explanation": {
+   "S": "Detecting cases rapidly/capturing true positives suggests high sensitivity, but misclassifying healthy people as cases (high false positive rate) indicates low specificity."
+  },
+  "id": {
+   "S": "mts241ya1bd09e"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "High sensitivity and low specificity"
+    },
+    {
+     "S": "High specificity and low sensitivity"
+    },
+    {
+     "S": "High representativeness and low simplicity"
+    },
+    {
+     "S": "High predictive value positive and low timeliness"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "2"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "A surveillance system detects cases rapidly but frequently misclassifies healthy individuals as cases. Which two surveillance attributes are illustrated by this system?"
+  },
+  "section": {
+   "S": "Open Ended"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": true
+  },
+  "topic": {
+   "S": "Surveillance Attributes"
+  },
+  "sk": {
+   "S": "Q#mts241ya1bd09e"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:35:20.381Z"
+  },
+  "explanation": {
+   "S": "The core steps of public health surveillance include data collection, data analysis, data interpretation, dissemination of findings, and linking to public health action. Hypothesis testing is a characteristic step of analytic epidemiology and outbreak investigations rather than routine public health surveillance."
+  },
+  "id": {
+   "S": "mts24ibhzd2is5"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Data collection"
+    },
+    {
+     "S": "Data analysis"
+    },
+    {
+     "S": "Hypothesis testing"
+    },
+    {
+     "S": "Dissemination of findings"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "15"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which is not one of the five steps of surveillance?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Public Health Surveillance"
+  },
+  "sk": {
+   "S": "Q#mts24ibhzd2is5"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:35:20.403Z"
+  },
+  "explanation": {
+   "S": "In a case-control study, participants are selected based on whether they have the disease (cases) or not (controls), meaning disease incidence cannot be directly measured. Therefore, the odds ratio (OR) is used as the measure of association."
+  },
+  "id": {
+   "S": "mts24ic32hdwou"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Incidence rate"
+    },
+    {
+     "S": "Relative risk"
+    },
+    {
+     "S": "Odds ratio"
+    },
+    {
+     "S": "Attack rate"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "31"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which measure is most appropriate for a case-control study?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Study Designs"
+  },
+  "sk": {
+   "S": "Q#mts24ic32hdwou"
+  }
+ },
+ {
+  "answer": {
+   "N": "2"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:35:20.440Z"
+  },
+  "explanation": {
+   "S": "Secondary prevention aims to identify and detect disease in early or asymptomatic stages to initiate prompt intervention and prevent progression, which is accomplished by screening asymptomatic individuals."
+  },
+  "id": {
+   "S": "mts24id4gfcewq"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Vaccination campaign"
+    },
+    {
+     "S": "Environmental sanitation"
+    },
+    {
+     "S": "Screening asymptomatic individuals"
+    },
+    {
+     "S": "Rehabilitation services"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "74"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which intervention is an example of secondary prevention?"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Levels of Prevention"
+  },
+  "sk": {
+   "S": "Q#mts24id4gfcewq"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:35:44.560Z"
+  },
+  "explanation": {
+   "S": "The basic reproductive number (R₀) is defined as the average number of secondary cases generated by a single infectious case introduced into an entirely susceptible population."
+  },
+  "id": {
+   "S": "mts250z44vblq9"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Case fatality rate"
+    },
+    {
+     "S": "Average secondary cases in a susceptible population"
+    },
+    {
+     "S": "Duration of infection"
+    },
+    {
+     "S": "Vaccine effectiveness"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "57"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "The basic reproductive number (R₀) represents:"
+  },
+  "section": {
+   "S": "Multiple Choice"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Disease Transmission"
+  },
+  "sk": {
+   "S": "Q#mts250z44vblq9"
+  }
+ },
+ {
+  "answer": {
+   "N": "1"
+  },
+  "createdAt": {
+   "S": "2026-09-08T02:36:03.486Z"
+  },
+  "explanation": {
+   "S": "The epidemiologic triangle consists of Agent, Host, and Environment, which interact to cause disease."
+  },
+  "id": {
+   "S": "mts25fku1h11cd"
+  },
+  "kind": {
+   "S": "mcq"
+  },
+  "multiSelect": {
+   "BOOL": false
+  },
+  "needsImage": {
+   "BOOL": false
+  },
+  "options": {
+   "L": [
+    {
+     "S": "Exposure–Outcome–Bias"
+    },
+    {
+     "S": "Agent–Host–Environment"
+    },
+    {
+     "S": "Time–Place–Person"
+    },
+    {
+     "S": "Susceptible–Infected–Recovered"
+    }
+   ]
+  },
+  "originalNumber": {
+   "N": "33"
+  },
+  "pk": {
+   "S": "SUBJECT#mtd9ukbrldnjes"
+  },
+  "question": {
+   "S": "Which triad best represents disease causation in epidemiology?"
+  },
+  "section": {
+   "S": "Multiple Choice (1 points each) - 76 points"
+  },
+  "sourceLabel": {
+   "S": "BullSO26"
+  },
+  "status": {
+   "S": "approved"
+  },
+  "synthesized": {
+   "BOOL": false
+  },
+  "topic": {
+   "S": "Disease Causation"
+  },
+  "sk": {
+   "S": "Q#mts25fku1h11cd"
+  }
+ }
+]
