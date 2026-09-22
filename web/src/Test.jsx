@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { call } from "./api.js";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
-const TEST_LENGTH = 30;
+export const TEST_LENGTH = 30;
 
 function formatAnswer(x) {
   if (Array.isArray(x)) return x.join(", ");
@@ -16,8 +16,10 @@ function formatAnswer(x) {
   return x ?? "";
 }
 
-export default function Test({ student, subject, onDone }) {
+export default function Test({ student, subject, examKey, onDone }) {
   const [stage, setStage] = useState("loading");
+  // Set from the server's reply when examKey named a real exam block.
+  const [examLabel, setExamLabel] = useState(null);
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState({});
   const [at, setAt] = useState(0);
@@ -34,17 +36,20 @@ export default function Test({ student, subject, onDone }) {
 
   useEffect(() => {
     let cancelled = false;
-    call("getTest", { subjectId: subject.id, length: TEST_LENGTH })
+    // `student` lets the server skip questions this student saw recently;
+    // `examKey` overrides the draw entirely with one full exam.
+    call("getTest", { subjectId: subject.id, length: TEST_LENGTH, student, examKey })
       .then((d) => {
         if (cancelled) return;
         setQuestions(d.questions);
+        setExamLabel(d.examLabel || null);
         setStage("taking");
       })
       .catch((e) => !cancelled && setError(e.message));
     return () => {
       cancelled = true;
     };
-  }, [subject.id]);
+  }, [subject.id, student, examKey]);
 
   useEffect(() => {
     const q = questions[at];
@@ -262,7 +267,10 @@ export default function Test({ student, subject, onDone }) {
   return (
     <div className="panel">
       <div className="spread">
-        <div className="eyebrow">{subject.name}</div>
+        <div className="eyebrow">
+          {subject.name}
+          {examLabel ? ` · ${examLabel}` : ""}
+        </div>
         <button className="btn btn-quiet btn-sm" onClick={onDone}>
           Quit
         </button>

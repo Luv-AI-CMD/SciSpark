@@ -92,13 +92,22 @@ body {
   border-radius: 3px;
   padding: 16px;
   text-align: left;
-  cursor: pointer;
   font: inherit;
   color: inherit;
   transition: border-color 0.14s, transform 0.14s;
 }
-.subject-card:hover:not(:disabled) { border-color: var(--ink); transform: translateY(-2px); }
-.subject-card:disabled { cursor: not-allowed; opacity: 0.65; }
+.subject-card:hover { border-color: var(--ink); transform: translateY(-2px); }
+/* Was :disabled while the card itself was a <button>; it holds its own
+   controls now, so the not-enough-questions state is a class. */
+.subject-card.not-ready { opacity: 0.65; }
+.subject-card.not-ready:hover { border-color: var(--rule); transform: none; }
+.card-actions {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--grid);
+}
+.card-actions .eyebrow { margin: 12px 0 5px; }
+.card-actions select { width: 100%; }
 .subject-card h3 { font-family: var(--display); font-size: 17px; margin: 0 0 2px; font-weight: 600; }
 .bank-count { font-family: var(--mono); font-size: 11px; color: var(--ink-2); letter-spacing: 0.04em; }
 
@@ -134,7 +143,7 @@ input[type="text"], input[type="password"], input[type="number"], textarea, sele
 }
 textarea { width: 100%; resize: vertical; line-height: 1.5; }
 input:focus-visible, textarea:focus-visible, select:focus-visible,
-button:focus-visible, .subject-card:focus-visible, .bubble:focus-visible {
+button:focus-visible, select:focus-visible, .bubble:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }

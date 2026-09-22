@@ -315,6 +315,74 @@ const subjectQuestions = (subjectId) => queryAll(`SUBJECT#${subjectId}`, "Q#");
 const subjectSources = (subjectId) => queryAll(`SUBJECT#${subjectId}`, "SRC#");
 const subjectScenarios = (subjectId) => queryAll(`SUBJECT#${subjectId}`, "SCENARIO#");
 
+// How recently a student last saw each question in this subject, as
+// { questionId: 0-based index of the attempt it appeared in }, newest
+// attempt = 0. Attempt rows written before questionIds existed simply
+// contribute nothing - missing means "no record", same absent-means-default
+// convention as every other optional field here.
+async function seenRanks(student, subjectId) {
+  const res = await ddb.send(
+    new QueryCommand({
+      TableName: TABLE,
+      KeyConditionExpression: "pk = :pk AND begins_with(sk, :sk)",
+      ExpressionAttributeValues: { ":pk": `STUDENT#${student}`, ":sk": `ATTEMPT#${subjectId}#` },
+      ScanIndexForward: false,
+      Limit: 12,
+    })
+  );
+  const ranks = {};
+  (res.Items || []).forEach((attempt, i) => {
+    for (const id of attempt.questionIds || []) {
+      // Newest wins: the query is newest-first, so only record the first sighting.
+      if (!(id in ranks)) ranks[id] = i;
+    }
+  });
+  return ranks;
+}
+
+// Thin imports stay out of the exam dropdown - they'd be a 2-question "test".
+const MIN_SOURCE = 10;
+// A source longer than this is split into sittings of roughly TARGET_SITTING.
+const MAX_SITTING = 60;
+const TARGET_SITTING = 50;
+const GENERATED_LABEL = "Generated";
+
+// Groups approved questions into "sit this exam" blocks. Shared by
+// listSubjects (which needs the counts) and getTest (which needs the
+// questions) so the two can never disagree about what a block contains.
+//
+// Order within a source is createdAt, which is import order and therefore
+// follows the printed paper. It's also append-only: importing another exam
+// later extends the end rather than renumbering, so a block a student is
+// halfway through keeps the same contents.
+function examBlocks(approved) {
+  const groups = new Map();
+  for (const q of approved) {
+    const label = (q.sourceLabel || "").trim() || GENERATED_LABEL;
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(q);
+  }
+
+  const blocks = [];
+  for (const [label, qs] of groups) {
+    if (qs.length < MIN_SOURCE) continue;
+    qs.sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || "") || a.id.localeCompare(b.id));
+    const parts = qs.length > MAX_SITTING ? Math.ceil(qs.length / TARGET_SITTING) : 1;
+    const size = Math.ceil(qs.length / parts);
+    for (let i = 0; i < parts; i++) {
+      const slice = qs.slice(i * size, (i + 1) * size);
+      if (!slice.length) continue;
+      blocks.push({
+        key: parts === 1 ? label : `${label}#${i + 1}`,
+        label: parts === 1 ? label : `${label} — part ${i + 1} of ${parts}`,
+        count: slice.length,
+        questions: slice,
+      });
+    }
+  }
+  return blocks.sort((a, b) => a.label.localeCompare(b.label));
+}
+
 // Dedups a scenario by exact title match rather than asking Gemini to
 // track an id across separate batch calls - a scenario's sub-questions
 // commonly span more than one 10-question batch, and each batch only
@@ -343,11 +411,14 @@ actions.listSubjects = async () => {
   const withCounts = await Promise.all(
     subjects.map(async (s) => {
       const qs = await subjectQuestions(s.id);
+      const approved = qs.filter((q) => q.status === "approved");
       return {
         id: s.id,
         name: s.name,
-        approved: qs.filter((q) => q.status === "approved").length,
+        approved: approved.length,
         pending: qs.filter((q) => q.status === "pending").length,
+        // Free - the questions are already loaded for the counts above.
+        sources: examBlocks(approved).map(({ key, label, count }) => ({ key, label, count })),
       };
     })
   );
@@ -370,10 +441,41 @@ actions.getScores = async ({ student, subjectId }) => {
   return { attempts };
 };
 
-actions.getTest = async ({ subjectId, length = 30 }) => {
+// Two modes. Without examKey it's the random practice test: `length`
+// questions drawn least-recently-seen first, so a student walks the whole
+// bank before anything comes round again. With examKey it's one sitting of
+// a specific imported paper - every question in that block, in printed
+// order, no repeat-avoidance (sitting the same paper twice is the point).
+actions.getTest = async ({ subjectId, length = 30, student, examKey }) => {
   const all = await subjectQuestions(subjectId);
   const approved = all.filter((q) => q.status === "approved");
-  const picked = shuffle(approved).slice(0, Math.min(length, approved.length));
+
+  const block = examKey ? examBlocks(approved).find((b) => b.key === examKey) : null;
+  let picked;
+  if (block) {
+    picked = block.questions;
+  } else {
+    // student is optional - getTest stays callable without it, it just
+    // falls back to the memoryless uniform draw.
+    const ranks = student ? await seenRanks(student, subjectId) : {};
+    const rankOf = (q) => (q.id in ranks ? ranks[q.id] : -1); // -1 = never served
+    // sort() is stable in V8, so the shuffle survives inside each tier:
+    // never-seen first, then longest-ago-seen first.
+    const pool = shuffle(approved).sort((a, b) => {
+      const ra = rankOf(a);
+      const rb = rankOf(b);
+      if (ra === rb) return 0;
+      if (ra === -1) return -1;
+      if (rb === -1) return 1;
+      return rb - ra;
+    });
+    // Draw from twice what's needed so a fully-cycled bank doesn't harden
+    // into serving the identical oldest 30 every time.
+    picked = shuffle(pool.slice(0, Math.min(length * 2, pool.length))).slice(
+      0,
+      Math.min(length, approved.length)
+    );
+  }
   // Answers and explanations are withheld until the test is submitted.
   const questions = picked.map((q) =>
     q.kind === "label" || q.kind === "match"
@@ -397,7 +499,7 @@ actions.getTest = async ({ subjectId, length = 30 }) => {
           scenarioId: q.scenarioId,
         }
   );
-  return { questions, bankSize: approved.length };
+  return { questions, bankSize: approved.length, examLabel: block ? block.label : null };
 };
 
 function correctTexts(q) {
@@ -483,6 +585,10 @@ actions.submitTest = async ({ student, subjectId, responses }) => {
         subjectId,
         correct,
         total: results.length,
+        // What getTest reads back to avoid serving the same questions again.
+        // getScores/allScores project explicit fields, so this doesn't reach
+        // the score plot or the coach dashboard.
+        questionIds: results.map((r) => r.id),
       },
     })
   );
