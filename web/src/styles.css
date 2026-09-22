@@ -111,6 +111,15 @@ body {
 .subject-card h3 { font-family: var(--display); font-size: 17px; margin: 0 0 2px; font-weight: 600; }
 .bank-count { font-family: var(--mono); font-size: 11px; color: var(--ink-2); letter-spacing: 0.04em; }
 
+.dup-group {
+  border-top: 1px solid var(--grid);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+.dup-group .qtext { margin: 0 0 4px; font-size: 15px; }
+.dup-copy { margin-top: 6px; gap: 10px; }
+.dup-warn { color: var(--red); margin-bottom: 4px; }
+
 /* ---------- buttons ---------- */
 
 .btn {

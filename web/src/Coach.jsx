@@ -165,6 +165,10 @@ function SubjectWorkspace({ subject, pin, students, onChanged, onScoresChanged }
   const [err, setErr] = useState("");
   const [clearing, setClearing] = useState("");
   const [retryNote, setRetryNote] = useState("");
+  // null until scanned. Deliberately not part of reload() - that already fires
+  // three parallel calls per subject open, and a scan is only wanted after an import.
+  const [dups, setDups] = useState(null);
+  const [dupBusy, setDupBusy] = useState(false);
 
   const [importMode, setImportMode] = useState("pair");
   const [extractMode, setExtractMode] = useState("pdf");
@@ -188,6 +192,37 @@ function SubjectWorkspace({ subject, pin, students, onChanged, onScoresChanged }
       setErr(e.message);
     }
   }, [subject.id, pin]);
+
+  async function scanDuplicates() {
+    setDupBusy(true);
+    setErr("");
+    try {
+      setDups(await call("findDuplicates", { subjectId: subject.id }, pin));
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setDupBusy(false);
+    }
+  }
+
+  // ids is whatever the coach chose - one copy, or every safe duplicate at once.
+  // The server re-derives what's actually safe and ignores anything else.
+  async function removeDuplicates(ids, confirmText) {
+    if (!window.confirm(confirmText)) return;
+    setDupBusy(true);
+    setErr("");
+    try {
+      const r = await call("deleteDuplicates", { subjectId: subject.id, questionIds: ids }, pin);
+      if (r.skipped) setErr(`${r.skipped} were left alone — the server no longer sees them as duplicates.`);
+      await reload();
+      await onChanged();
+      setDups(await call("findDuplicates", { subjectId: subject.id }, pin));
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setDupBusy(false);
+    }
+  }
 
   async function clearHistory(student) {
     if (!window.confirm(`Clear ${student}'s score history for ${subject.name}? This can't be undone.`)) return;
@@ -502,6 +537,86 @@ function SubjectWorkspace({ subject, pin, students, onChanged, onScoresChanged }
                   await onChanged();
                 }}
               />
+            ))}
+          </>
+        )}
+      </div>
+
+      <div className="panel">
+        <div className="spread">
+          <h2 className="panel-title">
+            Duplicate questions
+            {dups ? ` · ${dups.groups.length} group${dups.groups.length === 1 ? "" : "s"}` : ""}
+          </h2>
+          <button className="btn btn-quiet btn-sm" onClick={scanDuplicates} disabled={dupBusy}>
+            {dupBusy ? "Working…" : dups ? "Rescan" : "Scan"}
+          </button>
+        </div>
+        <p className="note">
+          Finds questions with identical wording. Import doesn&apos;t always catch repeats — a paper
+          brought in twice under two names, or the same question pulled by two batches — and a
+          duplicate means a student can meet the same question twice in one test. Worth a scan after
+          every import.
+        </p>
+
+        {dups && !dups.groups.length && (
+          <p className="progress-note">No duplicates in {dups.scanned} questions.</p>
+        )}
+
+        {dups && dups.groups.length > 0 && (
+          <>
+            <div className="spread">
+              <span className="bank-count">
+                {dups.safeCount} safe to delete · {dups.groups.filter((g) => !g.safe).length} need your eyes
+              </span>
+              {dups.safeCount > 0 && (
+                <button
+                  className="btn btn-danger btn-sm"
+                  disabled={dupBusy}
+                  onClick={() =>
+                    removeDuplicates(
+                      dups.groups.filter((g) => g.safe).flatMap((g) => g.copies.filter((c) => !c.keep).map((c) => c.id)),
+                      `Delete ${dups.safeCount} duplicate question${dups.safeCount === 1 ? "" : "s"}? The first-imported copy of each is kept. This can't be undone.`
+                    )
+                  }
+                >
+                  Delete all {dups.safeCount}
+                </button>
+              )}
+            </div>
+            <hr className="divider" />
+
+            {dups.groups.map((g, i) => (
+              <div key={i} className="dup-group">
+                {/* On a held group, differing answers are the expected case - same
+                    wording, different diagram - so the warning would be misleading. */}
+                {g.answersDiffer && g.safe && (
+                  <div className="eyebrow dup-warn">Same question, different answer key — one is wrong</div>
+                )}
+                <p className="qtext">{g.copies[0].question}</p>
+                {!g.safe && <p className="note">{g.reason}</p>}
+
+                {g.copies.map((c) => (
+                  <div key={c.id} className="spread dup-copy">
+                    <span className="tag">
+                      {c.keep ? "KEEP" : "DUPLICATE"} ·{" "}
+                      {c.sourceLabel
+                        ? `${c.sourceLabel}${c.section ? ` — ${c.section}` : ""}, Q${c.originalNumber}`
+                        : "no source tag"}
+                      {c.answer ? ` · ${c.answer}` : ""}
+                    </span>
+                    {g.safe && !c.keep && (
+                      <button
+                        className="btn btn-danger btn-sm"
+                        disabled={dupBusy}
+                        onClick={() => removeDuplicates([c.id], "Delete this copy? This can't be undone.")}
+                      >
+                        Discard
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
             ))}
           </>
         )}

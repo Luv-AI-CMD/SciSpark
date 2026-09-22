@@ -86,6 +86,39 @@ side is gated by a passcode checked server-side.
   the code that branches on `kind === "label"` for storage/grading/validation purposes
   should also include `"match"` — search for `"label"` before assuming a check is
   complete for both.
+- **`getTest` has two modes and takes `student`.** Without `examKey` it's the random practice
+  test: questions ordered least-recently-seen first (never-served, then longest-ago), then 30
+  drawn at random from the top 60 so a fully-cycled bank doesn't harden into serving the same
+  oldest 30 forever. With `examKey` it serves one whole imported exam in printed order and skips
+  the repeat-avoidance entirely — sitting the same paper twice is the point. `student` is
+  optional and absent just falls back to the old memoryless uniform draw, so the action stays
+  callable without it. Option order is still shuffled in *both* modes — grading compares chosen
+  option *text*, so it costs nothing and stops answer-position memorisation on a re-sit.
+- **`ATTEMPT#` rows carry `questionIds`** — the ids `getTest` served, written by `submitTest`
+  and read back by `seenRanks` (last 12 attempts, newest-first, first sighting wins). Rows
+  written before this existed have no `questionIds`; missing means "no record", same
+  absent-means-default convention as everything else here. `getScores` and `allScores` project
+  explicit fields, so this never reaches the score plot or the coach dashboard — keep it that
+  way if you add a reader.
+- **Exam blocks are derived, not stored.** `examBlocks()` groups approved questions by
+  `sourceLabel` (missing/empty → `"Generated"`, which is where `generateBatch` output lands since
+  it writes no `sourceLabel`), drops any group under `MIN_SOURCE` (10), orders within a group by
+  `createdAt`, and splits a group over `MAX_SITTING` (60) into `ceil(n / TARGET_SITTING)` parts
+  of 50-ish. **One helper feeds both `listSubjects` (counts) and `getTest` (questions)** so the
+  two can never disagree about what a block contains — don't reimplement either side. Ordering
+  is `createdAt` specifically because it's append-only: importing another exam extends the end
+  rather than renumbering, so a block a student is midway through keeps its contents.
+- **`sourceLabel` is not in `updateQuestion`'s patchable whitelist**, same as
+  `needsImage`/`hasImage`. That used to be cosmetic; it isn't any more, because `sourceLabel`
+  drives the exam dropdown — a typo at import time (`"Berkeley Invitational"` vs
+  `"BerkeleyInvitational"` actually happened) splits one exam into two labels, and the smaller
+  half falls under `MIN_SOURCE` and becomes unreachable in exam mode. There is no in-app way to
+  fix it; it takes a direct table write.
+- **The deploy IAM user can `PutItem` and `DeleteItem` but *not* `UpdateItem`** (see
+  `deploy/iam-policy.json`). To patch one field on a row from the CLI, read the whole item, change
+  the field, and `put-item` it back under the same pk/sk — that replaces in place. Guard it with
+  `--condition-expression "attribute_exists(sk)"` so a wrong id fails loudly instead of silently
+  creating a stray row.
 - **`correct` on an `ATTEMPT#` row can be fractional, not always an integer.** Labeling
   questions' partial credit means `submitTest` sums fractional per-question scores, then
   rounds to 1 decimal once before writing the row. Every reader (`ScorePlot.jsx`,
@@ -161,6 +194,15 @@ side is gated by a passcode checked server-side.
 - **Every generated question goes through the coach's review queue.** Never auto-approve.
   A wrong answer key teaches a wrong fact before a competition — worse than no practice.
 - Batch generation five at a time so a failure loses one batch, not the whole job.
+- **A student gets two ways to practise, and both are kept deliberately.** The random test
+  rotates through the bank without repeating; the exam mode sits one real paper start to
+  finish. They answer different needs — spaced coverage vs. rehearsing an actual tournament
+  test — so don't collapse them into one. Repeat-avoidance is never applied to exam mode.
+- **Duplicate questions are found and deleted by the coach, never automatically.** Identical
+  wording is not proof of a duplicate: the same stem against a different attached diagram is a
+  genuinely different question (Pembroke's "Identify the type of epicurve." is printed three
+  times against three different charts). Any duplicate tooling proposes and the coach disposes,
+  and image-bearing matches are held back from bulk actions entirely.
 - Design language is a lab-notebook / engineering-graph-paper direction: Zilla Slab display,
   IBM Plex Sans/Mono, grid background, hand-plotted score line. The score plot on each
   subject card is the signature element. Don't flatten it into a generic dashboard.
@@ -200,6 +242,29 @@ below — don't build one generic "attach a photo" system and assume it fits eve
   covered." If an import's final question count looks low relative to the paper's actual
   length, check CloudWatch for `importExamBatch: Gemini returned N item(s)` — a 0 there
   on a paper that shouldn't be a near-total duplicate is this issue resurfacing.
+
+- **Dedup also fails the *other* way, and that one is confirmed.** Passing existing stems to
+  Gemini stops neither cross-import nor intra-import repeats. Measured against the live table
+  on 2026-09-22, before cleanup: Disease Detective held 307 rows for 229 distinct questions and
+  Food Sciences 245 for 206. Two separate failure shapes —
+  **(a) a whole paper re-imported under a second label**: `BullSO Invitational` (83) and
+  `BullSO26` (91) in Disease Detective shared 76 identical stems, and because the label differs
+  nothing flagged it; and **(b) duplicates inside a single import**: `CoreMCQ` in Food Sciences
+  wrote 150 rows for 112 distinct questions, the copies sharing *both* `section` and
+  `originalNumber`, so consecutive batches re-extracted the same questions despite the stems
+  list. Effect on students is worse than it sounds — at 39 redundant rows in a 245 bank, roughly
+  every other 30-question test contained some question twice *in the same sitting*.
+  Both were cleaned up manually (1106 rows → 981, zero redundancy) and the coach UI now has a
+  duplicate finder, but **the import path itself is unchanged** — a fresh import can still do
+  this. Check the duplicate finder after any large import.
+
+- **Deleting a question still doesn't clean up its `SCENARIO#` row, and this has now actually
+  happened.** 14 orphaned scenario rows existed as of 2026-09-22 — 12 in Circuit Lab
+  ("Resistor Ladder Circuit with 7 Resistors", "Dipole at x = −2 and x = +2", …) and 2 in
+  Disease Detective. Dead rows only, nothing user-visible, same manual-cleanup posture as the
+  rest of this section — but it's no longer hypothetical. Worth checking after any bulk delete:
+  a scenario whose id no `Q#` row references any more is an orphan. (The 76-row BullSO26
+  deletion orphaned none, because each duplicate shared its scenario with the copy that stayed.)
 
 ## Approved but unbuilt
 

@@ -1015,6 +1015,96 @@ actions.updateQuestion = async ({ subjectId, questionId, patch }) => {
   return { updated: true };
 };
 
+// Two questions count as duplicates when their text matches once casing and
+// punctuation are stripped - the failure mode actually seen is verbatim
+// re-extraction, not paraphrase, so an exact-ish match is the right net.
+const dupKey = (text) => String(text || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+// Groups a subject's questions by identical wording. The earliest-imported
+// copy is kept; the rest are proposed for deletion. A group where any copy
+// carries an image is never "safe": the same stem against a different diagram
+// is a genuinely different question (see Standing decisions in CLAUDE.md).
+function duplicateGroups(questions) {
+  const byText = new Map();
+  for (const q of questions) {
+    const k = dupKey(q.question);
+    if (!byText.has(k)) byText.set(k, []);
+    byText.get(k).push(q);
+  }
+
+  const groups = [];
+  for (const copies of byText.values()) {
+    if (copies.length < 2) continue;
+    copies.sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || "") || a.id.localeCompare(b.id));
+    const hasImage = copies.some((q) => q.needsImage === true || q.hasImage === true);
+    const answers = new Set(copies.map((q) => describeAnswer(q)));
+    groups.push({
+      safe: !hasImage,
+      reason: hasImage ? "One of these carries a diagram — compare the images before deleting." : null,
+      // Worth surfacing loudly: identical question, different answer key means
+      // one of them is teaching a wrong fact.
+      answersDiffer: answers.size > 1,
+      copies: copies.map((q, i) => ({
+        id: q.id,
+        question: q.question,
+        answer: describeAnswer(q),
+        sourceLabel: q.sourceLabel || "",
+        section: q.section || "",
+        originalNumber: q.originalNumber,
+        createdAt: q.createdAt,
+        hasImage: q.hasImage === true,
+        needsImage: q.needsImage === true,
+        keep: i === 0,
+      })),
+    });
+  }
+  return groups;
+}
+
+// Readable correct answer for either question shape, for the coach's eyes only.
+function describeAnswer(q) {
+  if (q.kind === "label" || q.kind === "match") {
+    return (q.parts || []).map((p) => `${p.letter}=${p.answer}`).join(" | ");
+  }
+  if (!Array.isArray(q.options) || q.answer === undefined) return "";
+  return correctTexts(q).join(" + ");
+}
+
+actions.findDuplicates = async ({ subjectId }) => {
+  const all = await subjectQuestions(subjectId);
+  const groups = duplicateGroups(all);
+  const safeCount = groups.filter((g) => g.safe).reduce((n, g) => n + g.copies.length - 1, 0);
+  return { groups, safeCount, scanned: all.length };
+};
+
+// Deletes only ids the server itself just classified as a safe duplicate, so a
+// stale or buggy client can never talk this into removing an arbitrary question.
+actions.deleteDuplicates = async ({ subjectId, questionIds }) => {
+  const ids = Array.isArray(questionIds) ? questionIds : [];
+  if (!ids.length) return { deleted: 0, skipped: 0 };
+
+  const all = await subjectQuestions(subjectId);
+  const deletable = new Set();
+  for (const g of duplicateGroups(all)) {
+    if (!g.safe) continue;
+    for (const c of g.copies) if (!c.keep) deletable.add(c.id);
+  }
+
+  let deleted = 0;
+  const skipped = [];
+  for (const id of ids) {
+    if (!deletable.has(id)) {
+      skipped.push(id);
+      continue;
+    }
+    await ddb.send(
+      new DeleteCommand({ TableName: TABLE, Key: { pk: `SUBJECT#${subjectId}`, sk: `Q#${id}` } })
+    );
+    deleted++;
+  }
+  return { deleted, skipped: skipped.length };
+};
+
 actions.deleteQuestion = async ({ subjectId, questionId }) => {
   await ddb.send(
     new DeleteCommand({ TableName: TABLE, Key: { pk: `SUBJECT#${subjectId}`, sk: `Q#${questionId}` } })
@@ -1119,6 +1209,8 @@ const COACH_ONLY = new Set([
   "listQuestions",
   "updateQuestion",
   "deleteQuestion",
+  "findDuplicates",
+  "deleteDuplicates",
   "attachImage",
   "removeImage",
   "allScores",
